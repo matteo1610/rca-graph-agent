@@ -1,0 +1,104 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=*}
+\linespread{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{NLP-Driven Microservice Root Cause Analysis\\with a LangGraph Agent}}
+\author{Matteo Cardellini\\
+  \small Natural Language Processing Project}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textit{To be drafted after the methods and results are finalized.}
+\end{abstract}
+
+\textbf{Keywords:} root cause analysis; microservices; LangGraph; NLP; telemetry
+
+\section{Introduction and Problem Formulation}
+
+\subsection{Context and Motivation}
+\textit{Introduce microservice incidents and the challenge of distinguishing
+root causes from downstream symptoms.}
+
+\subsection{Problem Definition and Scope}
+\textit{Define the RCA input, predicted output, ground truth, and evaluation
+scope.}
+
+\subsection{Research Questions and Contributions}
+\textit{State the questions addressed and summarize the paper's contributions.}
+
+\section{NLP and LangGraph System Architecture}
+
+\subsection{System Overview}
+\textit{Introduce the architecture and show how telemetry analysis connects to
+LLM reasoning.}
+
+\subsection{Log NLP}
+\textit{Describe normalization, template grouping, frequency analysis, and
+heuristic role extraction.}
+
+\subsection{Trace and Metric Analysis}
+\textit{Describe the trace-flow and metric-shift methods, including their
+windows and assumptions.}
+
+\subsection{LangGraph Workflow and Grounding}
+\textit{Describe planner, agent, tools, judge, retry policy, state, and
+evidence checks.}
+
+\section{Experimental Setup and Benchmark}
+
+\subsection{Dataset}
+\textit{Describe RCAEval RE3-OB, the selected cases, and ground-truth labels.}
+
+\subsection{Compared Variants}
+\textit{Define the zero-shot baseline, no-judge ablation, and full system.}
+
+\subsection{Execution Protocol}
+\textit{Record model, run conditions, shared case split, and implementation
+settings needed for reproduction.}
+
+\subsection{Evaluation Metrics}
+\textit{Define ranking accuracy, evidence grounding, latency, tool calls, and
+token reporting.}
+
+\section{Results and Ablation Study}
+
+\subsection{Root-Cause Ranking Results}
+\textit{Present and interpret the matched comparison across variants.}
+
+\subsection{Judge Ablation}
+\textit{Compare the full system with the no-judge variant.}
+
+\subsection{Efficiency Results}
+\textit{Report latency, tool use, and available token measurements.}
+
+\section{Error Analysis, Computational Trade-offs, and Conclusion}
+
+\subsection{Error Analysis}
+\textit{Inspect representative errors and organize them into a cautious error
+taxonomy.}
+
+\subsection{Computational Trade-offs and Limitations}
+\textit{Discuss accuracy/latency trade-offs, method limitations, and threats to
+validity.}
+
+\subsection{Conclusion and Future Work}
+\textit{Summarize findings and identify the next evaluation steps.}
+
+\section*{References}
+\textit{Add sources as they are introduced and verified during drafting.}
+
+\end{document}
