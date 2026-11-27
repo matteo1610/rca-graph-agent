@@ -1,5 +1,34 @@
 # rca-graph-agent
 
+An NLP-driven root-cause analysis prototype for microservice incidents. It
+combines deterministic analysis of logs, traces, and metrics with a LangGraph
+agent that plans an investigation, gathers telemetry evidence, proposes a
+ranked diagnosis, and checks its citations before accepting the result.
+
+The project uses the [RCAEval](https://huggingface.co/datasets/phamquiluan/RCAEval)
+RE3-OB dataset. The current evaluation compares three variants over the same
+30 cases; results and limitations are summarized below.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    S([Start]) --> R{Valid case?}
+    R -- no --> E([End])
+    R -- yes --> P[Planner]
+    P --> A[Agent]
+    A -- tool call --> T[Telemetry tools]
+    T --> A
+    A -- diagnosis --> J[Grounding judge]
+    J -- grounded or retry limit --> E
+    J -- ungrounded and retries remain --> P
+```
+
+The telemetry tools produce compact, structured findings rather than sending
+raw datasets to the model. The graph persists execution state with SQLite
+checkpoints. See [the report outline](docs/report/report-rca-graph-agent.pdf)
+for the planned academic write-up.
+
 ## Python environment
 
 This project uses Python 3.11 and [uv](https://docs.astral.sh/uv/). Install the
@@ -199,8 +228,10 @@ The JSON report contains each diagnosis, ground-truth label, per-case metrics,
 and per-variant aggregates. Token totals are collected only when the model
 provider reports them through LangChain callbacks; missing counts remain
 explicitly unavailable. A live run completed on all 30 RE3-OB cases with
-`gemini-3.5-flash-lite`, producing 90 variant/case results. The ignored report is
-at `data/benchmark-results/re3-ob-gemini-3.5-flash-lite-full.json`.
+`gemini-3.5-flash-lite`, producing 90 variant/case results. The [full benchmark
+report](data/benchmark-results/re3-ob-gemini-3.5-flash-lite-full.json) and
+[three-case smoke report](data/benchmark-results/gemini-3.5-flash-lite-smoke.json)
+are committed with the repository.
 
 | Variant | AC@1 | AC@3 | Avg@5 | Evidence grounding | Mean latency | Mean tool calls |
 |---|---:|---:|---:|---:|---:|---:|
@@ -248,6 +279,19 @@ PYTHONPATH=src ./.venv/bin/python -m unittest discover -s tests -p 'test_graph_c
 This harness uses real RE3-OB telemetry with controlled model/judge doubles. It
 checks unsupported-service rejection, judge feedback reaching the next plan, and
 the graph's streamed node sequence; it does not measure live LLM judge quality.
+
+## Limitations
+
+- The full comparison is a single run on one 30-case RE3-OB split and one model;
+  it is exploratory, not a statistically controlled result or evidence of
+  generalization.
+- Citation grounding checks whether a citation path resolves to a structured
+  tool finding. It does not establish that the finding semantically entails the
+  diagnosis.
+- The zero-shot baseline has no tool output to check citations against, so its
+  0% structural grounding rate is not comparable to the agent variants.
+- Log role extraction and trace destination inference are heuristic. The
+  analysis tools rank evidence; they do not prove causality.
 
 Run unit and dataset-backed tests with:
 
