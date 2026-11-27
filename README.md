@@ -109,6 +109,51 @@ dictionaries in graph state so SQLite checkpoint serialization remains portable.
 DataFrame-based analysis functions to case-facing tools is separate from graph
 assembly.
 
+### Evaluation metrics
+
+`eval/metrics.py` loads labels from the `cases` index (default dataset `RE3-OB`)
+and computes per-case and aggregate metrics. `AC@1` and `AC@3` are binary hits
+for the root-cause service in the first one or three unique ranked predictions.
+`Avg@5` is the mean of binary hit@k scores for k=1..5; a case with no predictions
+scores zero. Accuracy and grounding rates are fractions from 0 to 1.
+
+Evidence citations use paths to structured findings, such as
+`log_nlp.templates[0]`, `trace_flow.failed_edges[0]`, and `metric_shift.top[0]`.
+Grounding verifies the cited finding exists and has the fields expected for that
+tool output; it does not claim semantic entailment. Aggregate grounding is
+citation-weighted. Latency and tool calls are averaged per case. Token totals are
+`None` unless every evaluated case has a recorded count; coverage counts are
+included so missing usage metadata is explicit.
+
+Example:
+
+```python
+import pandas as pd
+
+from eval.metrics import (
+    aggregate_case_metrics,
+    evaluate_case,
+    load_rcaeval_ground_truth,
+)
+
+labels = load_rcaeval_ground_truth(
+    pd.read_parquet("data/raw/rcaeval/cases.parquet"),
+    case_ids=["re3ob_adservice_f3_1"],
+)
+case_metrics = evaluate_case(
+    "re3ob_adservice_f3_1",
+    labels["re3ob_adservice_f3_1"],
+    diagnosis.top_k_services,
+    evidence_citations=diagnosis.evidence_citations,
+    tool_outputs=tool_outputs_by_name,
+    latency_seconds=elapsed_seconds,
+    tool_calls=tool_call_count,
+    input_tokens=input_token_count,
+    output_tokens=output_token_count,
+)
+summary = aggregate_case_metrics([case_metrics])
+```
+
 Run the deterministic three-case graph trace with:
 
 ```sh
@@ -122,7 +167,7 @@ the graph's streamed node sequence; it does not measure live LLM judge quality.
 Run unit and dataset-backed tests with:
 
 ```sh
-PYTHONPATH=src ./.venv/bin/python -m unittest discover -s tests -v
+PYTHONPATH=src:. ./.venv/bin/python -m unittest discover -s tests -v
 ```
 
 The three-case integration test is skipped if the RE3-OB sample data is absent.

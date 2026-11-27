@@ -147,9 +147,8 @@ class ToolAndAgentNodeTests(unittest.TestCase):
             "evidence_citations": ["traces:edge-1"],
         }
         response = AIMessage(content=json.dumps(diagnosis))
-        agent = build_agent_node(
-            FakeToolCallingModel(response), [sample_tool]  # type: ignore[arg-type]
-        )
+        model = FakeToolCallingModel(response)
+        agent = build_agent_node(model, [sample_tool])  # type: ignore[arg-type]
 
         result = agent({"messages": [HumanMessage(content="Investigate.")]})
 
@@ -157,6 +156,7 @@ class ToolAndAgentNodeTests(unittest.TestCase):
             DiagnosisOutput.model_validate(result["draft_diagnosis"]),
             DiagnosisOutput(**diagnosis),
         )
+        self.assertIn("trace_flow.failed_edges[0]", model.input[0].content)
 
     def test_rejects_non_json_final_agent_response(self) -> None:
         agent = build_agent_node(

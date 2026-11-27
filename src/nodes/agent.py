@@ -18,7 +18,8 @@ _AGENT_INSTRUCTIONS = (
     "plan. When you have enough evidence, respond with only a JSON object matching "
     "DiagnosisOutput: top_k_services (ranked service names), root_cause_indicator "
     "(string or null), causal_chain (ordered service-to-service steps), and "
-    "evidence_citations (specific tool evidence references)."
+    "evidence_citations (finding paths such as log_nlp.templates[0], "
+    "trace_flow.failed_edges[0], or metric_shift.top[0])."
 )
 
 

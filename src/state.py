@@ -29,7 +29,10 @@ class DiagnosisOutput(BaseModel):
         )
     )
     evidence_citations: list[str] = Field(
-        description="References to specific observations supporting the diagnosis."
+        description=(
+            "Finding paths such as log_nlp.templates[0], "
+            "trace_flow.failed_edges[0], or metric_shift.top[0]."
+        )
     )
 
 
