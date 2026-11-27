@@ -109,6 +109,16 @@ dictionaries in graph state so SQLite checkpoint serialization remains portable.
 DataFrame-based analysis functions to case-facing tools is separate from graph
 assembly.
 
+Run the deterministic three-case graph trace with:
+
+```sh
+PYTHONPATH=src ./.venv/bin/python -m unittest discover -s tests -p 'test_graph_cases_integration.py' -v
+```
+
+This harness uses real RE3-OB telemetry with controlled model/judge doubles. It
+checks unsupported-service rejection, judge feedback reaching the next plan, and
+the graph's streamed node sequence; it does not measure live LLM judge quality.
+
 Run unit and dataset-backed tests with:
 
 ```sh
