@@ -198,9 +198,46 @@ the runner checks that the dataset, model label, case split, and variants match.
 The JSON report contains each diagnosis, ground-truth label, per-case metrics,
 and per-variant aggregates. Token totals are collected only when the model
 provider reports them through LangChain callbacks; missing counts remain
-explicitly unavailable. The harness is implemented and tested with deterministic
-model doubles. A three-case Gemini 3.5 Flash-Lite smoke run has also been
-completed; it is a wiring check, not a full-dataset performance result.
+explicitly unavailable. A live run completed on all 30 RE3-OB cases with
+`gemini-3.5-flash-lite`, producing 90 variant/case results. The ignored report is
+at `data/benchmark-results/re3-ob-gemini-3.5-flash-lite-full.json`.
+
+| Variant | AC@1 | AC@3 | Avg@5 | Evidence grounding | Mean latency | Mean tool calls |
+|---|---:|---:|---:|---:|---:|---:|
+| `zero_shot` | 0.633 | 0.633 | 0.633 | 0/53 (0%) | 6.21 s | 0.00 |
+| `agent_no_judge` | 0.967 | 1.000 | 0.993 | 86/88 (97.7%) | 18.87 s | 3.00 |
+| `full_system` | 1.000 | 1.000 | 1.000 | 87/87 (100%) | 30.37 s | 3.33 |
+
+Provider-reported input/output token totals were 109,085/3,029 for zero-shot,
+43,865/7,128 for agent without judge, and 98,579/9,449 for the full system.
+These are results from one run on this 30-case split, not a repeated or
+statistically controlled comparison. Grounding is a structural check that
+citations resolve against available tool output; it does not prove semantic
+entailment. The zero-shot variant has no tool output against which citations can
+be verified, so its 0% rate should not be interpreted as a semantic assessment.
+
+#### Error analysis
+
+Manual review of the 12 top-1 misses (11 zero-shot, one no-judge) found three
+patterns:
+
+- **Caller/hub mistaken for origin (10 zero-shot cases):** `frontend` was ranked
+  first in four `adservice` and six `emailservice` cases, although the failing
+  trace edges targeted the labeled service (`frontend -> adservice` or
+  `checkoutservice -> emailservice`).
+- **Raw metric signal without baseline context (one zero-shot case):** for
+  `re3ob_emailservice_f3_1`, the model chose `currencyservice` based on a raw CPU
+  value; the analyzed failing edge instead pointed from `checkoutservice` to
+  `emailservice`.
+- **Caller ranked above failing child (one no-judge case):** the same
+  `emailservice` case had the correct `checkoutservice -> emailservice` chain
+  but ranked the caller first. The full-system variant ranked `emailservice`
+  first.
+
+No noisy-template over-merging or judge false-positive rejection appeared in
+these reviewed failures; the full-system variant had no top-1 misses in this
+run. These observations are descriptive, based on one run with repeated fault
+families, and do not establish generalization.
 
 Run the deterministic three-case graph trace with:
 
