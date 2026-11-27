@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Sequence
 from typing import Any, Literal
 
@@ -19,8 +20,28 @@ _AGENT_INSTRUCTIONS = (
     "DiagnosisOutput: top_k_services (ranked service names), root_cause_indicator "
     "(string or null), causal_chain (ordered service-to-service steps), and "
     "evidence_citations (finding paths such as log_nlp.templates[0], "
-    "trace_flow.failed_edges[0], or metric_shift.top[0])."
+    "trace_flow.failed_edges[0], or metric_shift.top[0]). Do not use Markdown "
+    "code fences."
 )
+
+
+def _normalize_json_response(text: str) -> str:
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        header, separator, body = stripped.partition("\n")
+        if (
+            separator
+            and header.strip().lower() in {"```", "```json"}
+            and body.rstrip().endswith("```")
+        ):
+            stripped = body.rstrip()[:-3].strip()
+    object_start = stripped.find("{")
+    if object_start > 0:
+        candidate = stripped[object_start:]
+        _, object_end = json.JSONDecoder().raw_decode(candidate)
+        if candidate[object_end:].strip() in {"", "```"}:
+            return candidate[:object_end]
+    return stripped
 
 
 def build_agent_node(
@@ -44,10 +65,11 @@ def build_agent_node(
 
         updates: dict[str, Any] = {"messages": [response]}
         if not response.tool_calls:
-            if not isinstance(response.content, str):
+            diagnosis_text = response.text
+            if not diagnosis_text.strip():
                 raise TypeError("the final diagnosis response must contain JSON text")
             updates["draft_diagnosis"] = DiagnosisOutput.model_validate_json(
-                response.content
+                _normalize_json_response(diagnosis_text)
             ).model_dump(mode="json")
         return updates
 

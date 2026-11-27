@@ -53,13 +53,17 @@ def build_graph(
     *,
     checkpointer: SqliteSaver,
     max_retries: int = 2,
+    use_judge: bool = True,
 ) -> CompiledStateGraph:
     """Build the RCA workflow and attach a caller-managed SQLite saver.
 
     The saver must remain open for the graph's lifetime. Supply a unique
     ``configurable.thread_id`` for each case when invoking the compiled graph.
+    Set ``use_judge=False`` for the no-judge ablation.
     """
     hard_max_retries = _validate_retry_limit("max_retries", max_retries)
+    if not isinstance(use_judge, bool):
+        raise TypeError("use_judge must be a boolean")
     if not isinstance(checkpointer, SqliteSaver):
         raise TypeError("checkpointer must be a SqliteSaver")
     checkpointer.setup()
@@ -68,7 +72,8 @@ def build_graph(
     workflow.add_node("planning", build_planning_node(model))
     workflow.add_node("tools", build_tool_node(available_tools))
     workflow.add_node("agent", build_agent_node(model, available_tools))
-    workflow.add_node("judge", build_judge_node(model))
+    if use_judge:
+        workflow.add_node("judge", build_judge_node(model))
 
     workflow.add_conditional_edges(
         START,
@@ -76,19 +81,27 @@ def build_graph(
         {"planning": "planning", "end": END},
     )
     workflow.add_edge("planning", "agent")
-    workflow.add_conditional_edges(
-        "agent",
-        should_continue,
-        {"tools": "tools", "judge": "judge"},
-    )
+    if use_judge:
+        workflow.add_conditional_edges(
+            "agent",
+            should_continue,
+            {"tools": "tools", "judge": "judge"},
+        )
+    else:
+        workflow.add_conditional_edges(
+            "agent",
+            should_continue,
+            {"tools": "tools", "judge": END},
+        )
     workflow.add_edge("tools", "agent")
-    workflow.add_conditional_edges(
-        "judge",
-        lambda state: route_after_judge(
-            state,
-            hard_max_retries=hard_max_retries,
-        ),
-        {"planning": "planning", "end": END},
-    )
+    if use_judge:
+        workflow.add_conditional_edges(
+            "judge",
+            lambda state: route_after_judge(
+                state,
+                hard_max_retries=hard_max_retries,
+            ),
+            {"planning": "planning", "end": END},
+        )
 
     return workflow.compile(checkpointer=checkpointer)

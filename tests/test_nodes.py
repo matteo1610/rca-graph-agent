@@ -158,6 +158,75 @@ class ToolAndAgentNodeTests(unittest.TestCase):
         )
         self.assertIn("trace_flow.failed_edges[0]", model.input[0].content)
 
+    def test_final_agent_accepts_text_content_blocks(self) -> None:
+        diagnosis = {
+            "top_k_services": ["adservice"],
+            "root_cause_indicator": "exception frequency increase",
+            "causal_chain": ["frontend -> adservice"],
+            "evidence_citations": ["trace_flow.failed_edges[0]"],
+        }
+        response = AIMessage(
+            content=[
+                {
+                    "type": "text",
+                    "text": json.dumps(diagnosis),
+                }
+            ]
+        )
+        agent = build_agent_node(
+            FakeToolCallingModel(response),
+            [sample_tool],
+        )
+
+        result = agent({"messages": [HumanMessage(content="Investigate.")]})
+
+        self.assertEqual(
+            DiagnosisOutput.model_validate(result["draft_diagnosis"]),
+            DiagnosisOutput(**diagnosis),
+        )
+
+    def test_final_agent_unwraps_a_complete_json_code_fence(self) -> None:
+        diagnosis = {
+            "top_k_services": ["adservice"],
+            "root_cause_indicator": "exception frequency increase",
+            "causal_chain": ["frontend -> adservice"],
+            "evidence_citations": ["trace_flow.failed_edges[0]"],
+        }
+        response = AIMessage(
+            content=f"```json\n{json.dumps(diagnosis)}\n```"
+        )
+        agent = build_agent_node(
+            FakeToolCallingModel(response),
+            [sample_tool],
+        )
+
+        result = agent({"messages": [HumanMessage(content="Investigate.")]})
+
+        self.assertEqual(
+            DiagnosisOutput.model_validate(result["draft_diagnosis"]),
+            DiagnosisOutput(**diagnosis),
+        )
+
+    def test_final_agent_extracts_json_object_after_text_prefix(self) -> None:
+        diagnosis = {
+            "top_k_services": ["adservice"],
+            "root_cause_indicator": "exception frequency increase",
+            "causal_chain": ["frontend -> adservice"],
+            "evidence_citations": ["trace_flow.failed_edges[0]"],
+        }
+        response = AIMessage(content=f"zIndex: {json.dumps(diagnosis)}")
+        agent = build_agent_node(
+            FakeToolCallingModel(response),
+            [sample_tool],
+        )
+
+        result = agent({"messages": [HumanMessage(content="Investigate.")]})
+
+        self.assertEqual(
+            DiagnosisOutput.model_validate(result["draft_diagnosis"]),
+            DiagnosisOutput(**diagnosis),
+        )
+
     def test_rejects_non_json_final_agent_response(self) -> None:
         agent = build_agent_node(
             FakeToolCallingModel(AIMessage(content="Diagnosis: adservice")),

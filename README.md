@@ -73,12 +73,14 @@ an LLM tokenizer yet.
 
 ### LangGraph execution and checkpoints
 
-`src/graph.py` provides `build_graph(model, available_tools, checkpointer, max_retries=2)`.
+`src/graph.py` provides
+`build_graph(model, available_tools, checkpointer, max_retries=2, use_judge=True)`.
 The same configured tool list is bound to the agent and registered with `ToolNode`.
 The graph ends after a grounded verdict, retries an ungrounded verdict only while
 `loop_count < max_retries`, and caps the state-provided retry limit at the graph's
 configured maximum. `loop_count` counts re-planning attempts; the initial plan does
-not consume a retry.
+not consume a retry. Set `use_judge=False` for the agent ablation; it retains
+planning and telemetry-tool calls but routes completed diagnoses directly to `END`.
 
 The graph requires a caller-managed `SqliteSaver` context and a stable, unique
 `thread_id` for checkpoint lookup:
@@ -153,6 +155,52 @@ case_metrics = evaluate_case(
 )
 summary = aggregate_case_metrics([case_metrics])
 ```
+
+### Matched baseline and ablation benchmark
+
+`eval/baselines.py` adapts each case's Parquet logs, metrics, and traces to the
+existing analyzers and exposes compact LangChain telemetry tools. It also builds
+the zero-shot input from nearby raw rows, truncating individual fields and
+enforcing a total character limit.
+
+`eval/run_benchmark.py` runs the following variants on the same case IDs:
+
+1. `zero_shot`: one structured model call with a bounded raw telemetry excerpt,
+   without the graph or telemetry tools.
+2. `agent_no_judge`: planner, telemetry tools, and diagnosis agent, with the
+   judge/re-planning node disabled.
+3. `full_system`: the complete planner, tools, agent, judge, and bounded retries.
+
+By default the harness selects every case in the requested dataset (default
+`RE3-OB`). Pass `--cases` to choose an explicit split. The model is injected
+through a zero-argument factory so the harness stays provider-agnostic. The
+included `eval.gemini_model:create_chat_model` factory selects Gemini 3.8 Flash;
+`eval.gemini_model:create_flash_lite_model` selects Gemini 3.5 Flash-Lite. Both
+pace calls at 10 requests per minute to stay below the tested free-tier limit.
+Set `GOOGLE_API_KEY` in the environment, or use a local root `.env` file with
+`uv run --env-file .env`. Example:
+
+```sh
+PYTHONPATH=src:. uv run --env-file .env python -m eval.run_benchmark \
+  --model-factory eval.gemini_model:create_chat_model \
+  --model-label gemini-3.8-flash \
+  --dataset RE3-OB \
+  --output data/benchmark-results/re3-ob.json
+```
+
+For the Flash-Lite alternative, use
+`--model-factory eval.gemini_model:create_flash_lite_model` and set the matching
+`--model-label`. Other LangChain providers can be supplied with their own
+zero-argument factory. The report is atomically updated after each completed
+variant/case. If a run is interrupted, rerun the same command with `--resume`;
+the runner checks that the dataset, model label, case split, and variants match.
+
+The JSON report contains each diagnosis, ground-truth label, per-case metrics,
+and per-variant aggregates. Token totals are collected only when the model
+provider reports them through LangChain callbacks; missing counts remain
+explicitly unavailable. The harness is implemented and tested with deterministic
+model doubles. A three-case Gemini 3.5 Flash-Lite smoke run has also been
+completed; it is a wiring check, not a full-dataset performance result.
 
 Run the deterministic three-case graph trace with:
 

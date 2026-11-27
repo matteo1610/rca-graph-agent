@@ -177,6 +177,24 @@ class GraphIntegrationTests(unittest.TestCase):
         self.assertNotIn("loop_count", result)
         self.assertTrue(JudgeVerdict.model_validate(result["critique"]).is_grounded)
 
+    def test_no_judge_ablation_ends_after_agent_without_judge_node(self) -> None:
+        model = FakeGraphModel([])
+        with SqliteSaver.from_conn_string(":memory:") as checkpointer:
+            app = build_graph(
+                model,
+                [graph_sample_tool],
+                checkpointer=checkpointer,
+                use_judge=False,
+            )
+            result = app.invoke(
+                {"case_id": "re3ob_test", "inject_time": 1000},
+                config={"configurable": {"thread_id": "no-judge-case"}},
+            )
+
+        self.assertIn("draft_diagnosis", result)
+        self.assertNotIn("critique", result)
+        self.assertEqual(model.judge_calls, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
