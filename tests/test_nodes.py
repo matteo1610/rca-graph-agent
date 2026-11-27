@@ -78,7 +78,7 @@ class PlanningNodeTests(unittest.TestCase):
                 is_grounded=False,
                 issues=["No evidence for the proposed dependency."],
                 next_plan_hint="Check failing trace edges.",
-            ),
+            ).model_dump(mode="json"),
         }
 
         result = planning(state)
@@ -89,6 +89,7 @@ class PlanningNodeTests(unittest.TestCase):
         self.assertIsInstance(result["messages"][0], HumanMessage)
         self.assertIn("re3ob_case", result["messages"][0].content)
         self.assertIn("Check failing trace edges.", str(model.input[1].content))
+        self.assertEqual(result["loop_count"], 1)
 
 
 class ToolAndAgentNodeTests(unittest.TestCase):
@@ -152,7 +153,10 @@ class ToolAndAgentNodeTests(unittest.TestCase):
 
         result = agent({"messages": [HumanMessage(content="Investigate.")]})
 
-        self.assertEqual(result["draft_diagnosis"], DiagnosisOutput(**diagnosis))
+        self.assertEqual(
+            DiagnosisOutput.model_validate(result["draft_diagnosis"]),
+            DiagnosisOutput(**diagnosis),
+        )
 
     def test_rejects_non_json_final_agent_response(self) -> None:
         agent = build_agent_node(
@@ -165,7 +169,7 @@ class ToolAndAgentNodeTests(unittest.TestCase):
 
 
 class JudgeNodeTests(unittest.TestCase):
-    def test_checks_tool_evidence_and_increments_loop_count(self) -> None:
+    def test_checks_tool_evidence_without_counting_a_retry(self) -> None:
         verdict = JudgeVerdict(
             is_grounded=False,
             issues=["The cited service is absent from tool results."],
@@ -180,7 +184,7 @@ class JudgeNodeTests(unittest.TestCase):
                 root_cause_indicator="error",
                 causal_chain=["frontend -> adservice"],
                 evidence_citations=["trace:edge-1"],
-            ),
+            ).model_dump(mode="json"),
             "loop_count": 1,
             "messages": [
                 ToolMessage(
@@ -193,8 +197,8 @@ class JudgeNodeTests(unittest.TestCase):
 
         result = judge(state)
 
-        self.assertEqual(result["critique"], verdict)
-        self.assertEqual(result["loop_count"], 2)
+        self.assertEqual(result["critique"], verdict.model_dump(mode="json"))
+        self.assertNotIn("loop_count", result)
         self.assertIn("failed_edges", str(model.input[1].content))
 
 

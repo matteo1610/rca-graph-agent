@@ -54,9 +54,6 @@ def build_judge_node(
             ]
         )
         verdict = JudgeVerdict.model_validate(result)
-        return {
-            "critique": verdict,
-            "loop_count": state.get("loop_count", 0) + 1,
-        }
+        return {"critique": verdict.model_dump(mode="json")}
 
     return judge

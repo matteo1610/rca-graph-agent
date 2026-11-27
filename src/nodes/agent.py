@@ -47,7 +47,7 @@ def build_agent_node(
                 raise TypeError("the final diagnosis response must contain JSON text")
             updates["draft_diagnosis"] = DiagnosisOutput.model_validate_json(
                 response.content
-            )
+            ).model_dump(mode="json")
         return updates
 
     return agent

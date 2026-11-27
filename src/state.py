@@ -61,7 +61,7 @@ class AgentState(TypedDict, total=False):
     plan: list[str]
     observations: Annotated[list[dict[str, object]], add]
     messages: Annotated[list[AnyMessage], add_messages]
-    draft_diagnosis: DiagnosisOutput
-    critique: JudgeVerdict
+    draft_diagnosis: dict[str, object]
+    critique: dict[str, object]
     loop_count: int
     max_retries: int

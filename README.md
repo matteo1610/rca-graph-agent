@@ -71,6 +71,44 @@ checks that the combined summaries for each case stay under 2 KiB UTF-8. This
 is a size bound, not a model-specific token count; the project has not selected
 an LLM tokenizer yet.
 
+### LangGraph execution and checkpoints
+
+`src/graph.py` provides `build_graph(model, available_tools, checkpointer, max_retries=2)`.
+The same configured tool list is bound to the agent and registered with `ToolNode`.
+The graph ends after a grounded verdict, retries an ungrounded verdict only while
+`loop_count < max_retries`, and caps the state-provided retry limit at the graph's
+configured maximum. `loop_count` counts re-planning attempts; the initial plan does
+not consume a retry.
+
+The graph requires a caller-managed `SqliteSaver` context and a stable, unique
+`thread_id` for checkpoint lookup:
+
+Run from the repository root with `PYTHONPATH=src`, after configuring `model`,
+`case_id`, `inject_time`, and the LangChain-compatible `telemetry_tools` list:
+
+```python
+from pathlib import Path
+
+from graph import build_graph
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+Path("data/checkpoints").mkdir(parents=True, exist_ok=True)
+config = {"configurable": {"thread_id": case_id}}
+with SqliteSaver.from_conn_string("data/checkpoints/rca.sqlite") as saver:
+    app = build_graph(model, telemetry_tools, checkpointer=saver, max_retries=2)
+    result = app.invoke(
+        {"case_id": case_id, "inject_time": inject_time, "max_retries": 2},
+        config=config,
+    )
+    saved_state = app.get_state(config)
+```
+
+Diagnosis and judge models are validated with Pydantic, then kept as JSON-native
+dictionaries in graph state so SQLite checkpoint serialization remains portable.
+`telemetry_tools` must be LangChain-compatible tools; adapting the existing
+DataFrame-based analysis functions to case-facing tools is separate from graph
+assembly.
+
 Run unit and dataset-backed tests with:
 
 ```sh

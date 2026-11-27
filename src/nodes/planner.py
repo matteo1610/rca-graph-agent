@@ -10,7 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 
-from state import AgentState
+from state import AgentState, JudgeVerdict
 
 
 class InvestigationPlan(BaseModel):
@@ -37,7 +37,7 @@ def build_planning_node(
             "previous_plan": state.get("plan", []),
             "observations": state.get("observations", []),
             "judge_feedback": (
-                state["critique"].model_dump(mode="json")
+                JudgeVerdict.model_validate(state["critique"]).model_dump(mode="json")
                 if "critique" in state
                 else None
             ),
@@ -69,6 +69,9 @@ def build_planning_node(
                 )
             )
         )
-        return {"plan": plan.steps, "messages": [plan_message]}
+        updates: dict[str, Any] = {"plan": plan.steps, "messages": [plan_message]}
+        if "critique" in state:
+            updates["loop_count"] = state.get("loop_count", 0) + 1
+        return updates
 
     return planning
