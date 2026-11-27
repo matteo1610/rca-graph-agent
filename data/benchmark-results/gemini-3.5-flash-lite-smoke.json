@@ -1,0 +1,372 @@
+{
+  "run_id": "7d05719170d34291ba819b9fdbd4a2f0",
+  "dataset": "RE3-OB",
+  "model_label": "gemini-3.5-flash-lite",
+  "case_ids": [
+    "re3ob_adservice_f3_1",
+    "re3ob_emailservice_f1_1",
+    "re3ob_cartservice_f1_1"
+  ],
+  "variants": [
+    "zero_shot",
+    "agent_no_judge",
+    "full_system"
+  ],
+  "results": [
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "cartservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[2]",
+          "traces_raw[1]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 7.6120117909995315,
+        "tool_calls": 0,
+        "input_tokens": 3612,
+        "output_tokens": 100
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_mem",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 29.654156708999835,
+        "tool_calls": 3,
+        "input_tokens": 2387,
+        "output_tokens": 234
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_mem",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "metric_shift.top[2]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 36.66175945800023,
+        "tool_calls": 3,
+        "input_tokens": 3265,
+        "output_tokens": 287
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[0]",
+          "metrics_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.037769249999656,
+        "tool_calls": 0,
+        "input_tokens": 3676,
+        "output_tokens": 117
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[1]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.864784833999693,
+        "tool_calls": 3,
+        "input_tokens": 1280,
+        "output_tokens": 192
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 36.130003291999856,
+        "tool_calls": 3,
+        "input_tokens": 3452,
+        "output_tokens": 246
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "cartservice is invoked to get cart data, but corresponding span error or absence of completion indicates failure propagation to frontend.",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[3]",
+          "logs_raw[11]",
+          "traces_raw[5]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.534184791999905,
+        "tool_calls": 0,
+        "input_tokens": 3613,
+        "output_tokens": 122
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "System.Number.ThrowOverflowException",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.69999149999967,
+        "tool_calls": 3,
+        "input_tokens": 1426,
+        "output_tokens": 304
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "System.Number.ThrowOverflowOrFormatException",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 36.17612683399966,
+        "tool_calls": 3,
+        "input_tokens": 3611,
+        "output_tokens": 260
+      }
+    }
+  ],
+  "summaries": {
+    "zero_shot": {
+      "cases_evaluated": 3,
+      "ac_at_1": 0.3333333333333333,
+      "ac_at_3": 0.3333333333333333,
+      "avg_at_5": 0.3333333333333333,
+      "evidence_grounding_rate": 0.0,
+      "verified_citations": 0,
+      "total_citations": 8,
+      "mean_latency_seconds": 6.727988610999698,
+      "mean_tool_calls_per_case": 0.0,
+      "total_input_tokens": 10901,
+      "input_token_cases": 3,
+      "total_output_tokens": 339,
+      "output_token_cases": 3
+    },
+    "agent_no_judge": {
+      "cases_evaluated": 3,
+      "ac_at_1": 1.0,
+      "ac_at_3": 1.0,
+      "avg_at_5": 1.0,
+      "evidence_grounding_rate": 1.0,
+      "verified_citations": 9,
+      "total_citations": 9,
+      "mean_latency_seconds": 21.7396443476664,
+      "mean_tool_calls_per_case": 3.0,
+      "total_input_tokens": 5093,
+      "input_token_cases": 3,
+      "total_output_tokens": 730,
+      "output_token_cases": 3
+    },
+    "full_system": {
+      "cases_evaluated": 3,
+      "ac_at_1": 1.0,
+      "ac_at_3": 1.0,
+      "avg_at_5": 1.0,
+      "evidence_grounding_rate": 1.0,
+      "verified_citations": 9,
+      "total_citations": 9,
+      "mean_latency_seconds": 36.32262986133325,
+      "mean_tool_calls_per_case": 3.0,
+      "total_input_tokens": 10328,
+      "input_token_cases": 3,
+      "total_output_tokens": 793,
+      "output_token_cases": 3
+    }
+  }
+}

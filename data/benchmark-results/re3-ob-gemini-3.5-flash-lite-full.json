@@ -1,0 +1,3112 @@
+{
+  "status": "completed",
+  "run_id": "b11037b876a9447fad73ed5bbc7ab144",
+  "dataset": "RE3-OB",
+  "model_label": "gemini-3.5-flash-lite",
+  "case_ids": [
+    "re3ob_adservice_f3_1",
+    "re3ob_adservice_f3_2",
+    "re3ob_adservice_f3_3",
+    "re3ob_adservice_f4_1",
+    "re3ob_adservice_f4_2",
+    "re3ob_adservice_f4_3",
+    "re3ob_adservice_f5_1",
+    "re3ob_adservice_f5_2",
+    "re3ob_adservice_f5_3",
+    "re3ob_cartservice_f1_1",
+    "re3ob_cartservice_f1_2",
+    "re3ob_cartservice_f1_3",
+    "re3ob_currencyservice_f1_1",
+    "re3ob_currencyservice_f1_2",
+    "re3ob_currencyservice_f1_3",
+    "re3ob_emailservice_f1_1",
+    "re3ob_emailservice_f1_2",
+    "re3ob_emailservice_f1_3",
+    "re3ob_emailservice_f2_1",
+    "re3ob_emailservice_f2_2",
+    "re3ob_emailservice_f2_3",
+    "re3ob_emailservice_f3_1",
+    "re3ob_emailservice_f3_2",
+    "re3ob_emailservice_f3_3",
+    "re3ob_emailservice_f4_1",
+    "re3ob_emailservice_f4_2",
+    "re3ob_emailservice_f4_3",
+    "re3ob_emailservice_f5_1",
+    "re3ob_emailservice_f5_2",
+    "re3ob_emailservice_f5_3"
+  ],
+  "variants": [
+    "zero_shot",
+    "agent_no_judge",
+    "full_system"
+  ],
+  "results": [
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[0]",
+          "metrics_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 7.295410833999995,
+        "tool_calls": 0,
+        "input_tokens": 3612,
+        "output_tokens": 117
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice memory saturation and high CPU usage",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "metric_shift.top[2]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 17.769967666999946,
+        "tool_calls": 3,
+        "input_tokens": 1268,
+        "output_tokens": 254
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f3_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice memory and cpu usage surge leading to GetAds failure",
+        "causal_chain": [
+          "frontend -> adservice (hipstershop.AdService/GetAds)"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "metric_shift.top[2]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 23.91030070799934,
+        "tool_calls": 3,
+        "input_tokens": 2137,
+        "output_tokens": 320
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f3_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "cartservice"
+        ],
+        "root_cause_indicator": "frontend service handles requests and calls downstream services such as currencyservice, cartservice, and productcatalogservice",
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[1]",
+          "logs_raw[4]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_2",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.454710999998497,
+        "tool_calls": 0,
+        "input_tokens": 3541,
+        "output_tokens": 122
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f3_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice memory saturation and failure (adservice_mem z=422.58, status code 4/12 on hipstershop.AdService/GetAds)",
+        "causal_chain": [
+          "frontend -> adservice (hipstershop.AdService/GetAds failed with status 4/12)"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 18.13081925000006,
+        "tool_calls": 3,
+        "input_tokens": 1241,
+        "output_tokens": 255
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f3_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_mem",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.94416283300052,
+        "tool_calls": 3,
+        "input_tokens": 2025,
+        "output_tokens": 237
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f3_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice"
+        ],
+        "root_cause_indicator": "adservice received ad request successfully",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[6]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.268149083000026,
+        "tool_calls": 0,
+        "input_tokens": 3530,
+        "output_tokens": 82
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f3_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice memory utilization spike (metric_shift.top[0]) leading to gRPC failures (trace_flow.failed_edges[0]) and frontend errors (log_nlp.templates[0])",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 18.10050154200144,
+        "tool_calls": 3,
+        "input_tokens": 1269,
+        "output_tokens": 265
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f3_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_mem",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f3_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.747353374999875,
+        "tool_calls": 3,
+        "input_tokens": 1989,
+        "output_tokens": 231
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f4_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice"
+        ],
+        "root_cause_indicator": "hipstershop.AdService/GetAds span invoked by frontend with prolonged duration",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.604631334001169,
+        "tool_calls": 0,
+        "input_tokens": 3581,
+        "output_tokens": 99
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f4_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException: Cannot invoke \"java.util.Collection.toArray()\" because \"<parameter1>\" is null",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[2]",
+          "metric_shift.top[0]",
+          "metric_shift.top[2]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 29.887652540999625,
+        "tool_calls": 3,
+        "input_tokens": 2545,
+        "output_tokens": 242
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f4_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException: Cannot invoke \"java.util.Collection.toArray()\" because \"<parameter1>\" is null",
+        "causal_chain": [
+          "frontend -> adservice (hipstershop.AdService/GetAds)"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[2]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.28275308299999,
+        "tool_calls": 3,
+        "input_tokens": 2170,
+        "output_tokens": 269
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f4_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice"
+        ],
+        "root_cause_indicator": "Received ad request",
+        "causal_chain": [
+          "adservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.22772545800035,
+        "tool_calls": 0,
+        "input_tokens": 3728,
+        "output_tokens": 74
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f4_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException : cannot invoke \" java.util.Collection.toArray ( ) \" because \" < parameter1 > \" is null",
+        "causal_chain": [
+          "frontend -> adservice: hipstershop.AdService/GetAds"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.783404249999876,
+        "tool_calls": 3,
+        "input_tokens": 1334,
+        "output_tokens": 256
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f4_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException : cannot invoke \" java.util.Collection.toArray ( ) \" because \" < parameter1 > \" is null",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.27661787500074,
+        "tool_calls": 3,
+        "input_tokens": 2231,
+        "output_tokens": 282
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f4_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice"
+        ],
+        "root_cause_indicator": "adservice received ad request (context_words=[kitchen])",
+        "causal_chain": [
+          "adservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[6]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.343148999998448,
+        "tool_calls": 0,
+        "input_tokens": 3722,
+        "output_tokens": 83
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f4_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException: Cannot invoke \"java.util.Collection.toArray()\" because \"<parameter1>\" is null",
+        "causal_chain": [
+          "frontend -> adservice (hipstershop.AdService/GetAds)"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[2]",
+          "metric_shift.top[0]",
+          "metric_shift.top[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 17.607201041000735,
+        "tool_calls": 3,
+        "input_tokens": 1290,
+        "output_tokens": 249
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f4_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "java.lang.NullPointerException: Cannot invoke \"java.util.Collection.toArray()\" because \"<parameter1>\" is null",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[2]",
+          "metric_shift.top[0]",
+          "metric_shift.top[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f4_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 30.68932437500007,
+        "tool_calls": 3,
+        "input_tokens": 2900,
+        "output_tokens": 258
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f5_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice received ad request successfully while other services operated normally",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[6]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.040835709000021,
+        "tool_calls": 0,
+        "input_tokens": 3690,
+        "output_tokens": 92
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f5_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_latency-90",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 18.000773457999458,
+        "tool_calls": 3,
+        "input_tokens": 1413,
+        "output_tokens": 231
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f5_1",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_latency-90",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.262232166000103,
+        "tool_calls": 3,
+        "input_tokens": 2291,
+        "output_tokens": 271
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f5_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice"
+        ],
+        "root_cause_indicator": "hipstershop.AdService/GetAds span duration of 5280ms",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[1]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.202060916999471,
+        "tool_calls": 0,
+        "input_tokens": 3662,
+        "output_tokens": 94
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f5_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_latency-90",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.905185583000275,
+        "tool_calls": 3,
+        "input_tokens": 1259,
+        "output_tokens": 216
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f5_2",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice_latency-90",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 36.43419954199999,
+        "tool_calls": 3,
+        "input_tokens": 3496,
+        "output_tokens": 368
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_adservice_f5_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "recommendationservice"
+        ],
+        "root_cause_indicator": "frontend service handles incoming user product page requests and coordinates calls to backend services including currencyservice, cartservice, productcatalogservice, and recommendationservice.",
+        "causal_chain": [
+          "frontend",
+          "currencyservice",
+          "recommendationservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[1]",
+          "metrics_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_3",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.408620999998675,
+        "tool_calls": 0,
+        "input_tokens": 3629,
+        "output_tokens": 147
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_adservice_f5_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice latency spike causing GetAds failures",
+        "causal_chain": [
+          "adservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.699773874999664,
+        "tool_calls": 3,
+        "input_tokens": 1288,
+        "output_tokens": 231
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_adservice_f5_3",
+      "ground_truth_service": "adservice",
+      "diagnosis": {
+        "top_k_services": [
+          "adservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "adservice latency spike",
+        "causal_chain": [
+          "frontend",
+          "adservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_adservice_f5_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.697121584000342,
+        "tool_calls": 3,
+        "input_tokens": 2015,
+        "output_tokens": 236
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "cartservice is invoked by the frontend to get user carts, but its span and downstream error details indicate a failure/absence in completed span data relative to expected cart requests.",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[3]",
+          "logs_raw[11]",
+          "traces_raw[5]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.857649042000048,
+        "tool_calls": 0,
+        "input_tokens": 3613,
+        "output_tokens": 133
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "cartservice threw overflow exceptions and failed precondition errors when accessing the cache/cart",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.803958959000738,
+        "tool_calls": 3,
+        "input_tokens": 1361,
+        "output_tokens": 238
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_cartservice_f1_1",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "System.Number.ThrowOverflowException",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.82605083300041,
+        "tool_calls": 3,
+        "input_tokens": 2229,
+        "output_tokens": 252
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_cartservice_f1_2",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "GetCartAsync called with userId=d87ed3ba-3337-4fbc-9a07-fd380ae5008e",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[3]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.832759666998754,
+        "tool_calls": 0,
+        "input_tokens": 3656,
+        "output_tokens": 119
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_cartservice_f1_2",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "grpc.aspnetcore.server.servercallhandler error status code 'failedprecondition' with detail 'can't access'",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.504219958998874,
+        "tool_calls": 3,
+        "input_tokens": 1306,
+        "output_tokens": 220
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_cartservice_f1_2",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "grpc.aspnetcore.server.servercallhandler error status code ' failedprecondition ' with detail ' can ' t access",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 36.22979270900032,
+        "tool_calls": 3,
+        "input_tokens": 3300,
+        "output_tokens": 238
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_cartservice_f1_3",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "GetCartAsync called with userId=6e17f999-1f44-47b4-93f0-534a09a0d813",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[3]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.410798249999061,
+        "tool_calls": 0,
+        "input_tokens": 3619,
+        "output_tokens": 124
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_cartservice_f1_3",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "System.Number.ThrowOverflowException",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.81145154099977,
+        "tool_calls": 3,
+        "input_tokens": 1475,
+        "output_tokens": 236
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_cartservice_f1_3",
+      "ground_truth_service": "cartservice",
+      "diagnosis": {
+        "top_k_services": [
+          "cartservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "System.Number.ThrowOverflowOrFormatException",
+        "causal_chain": [
+          "frontend",
+          "cartservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "log_nlp.templates[1]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_cartservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 24.33807895800055,
+        "tool_calls": 3,
+        "input_tokens": 2423,
+        "output_tokens": 264
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_currencyservice_f1_1",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice conversion request successful",
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[7]",
+          "traces_raw[4]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.2094896670005255,
+        "tool_calls": 0,
+        "input_tokens": 3613,
+        "output_tokens": 102
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_currencyservice_f1_1",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice failure causing request errors and gRPC conversion errors in frontend",
+        "causal_chain": [
+          "currencyservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.888766875001238,
+        "tool_calls": 3,
+        "input_tokens": 1344,
+        "output_tokens": 237
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_currencyservice_f1_1",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice_mem memory usage shift and failure in hipstershop.CurrencyService/Convert gRPC calls",
+        "causal_chain": [
+          "currencyservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 37.08555479200004,
+        "tool_calls": 3,
+        "input_tokens": 3450,
+        "output_tokens": 277
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_currencyservice_f1_2",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice"
+        ],
+        "root_cause_indicator": "currencyservice execution paths handling GetSupportedCurrencies and Convert requests",
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[2]",
+          "logs_raw[7]",
+          "logs_raw[11]",
+          "traces_raw[4]",
+          "traces_raw[7]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 5,
+        "latency_seconds": 6.269502625000314,
+        "tool_calls": 0,
+        "input_tokens": 3626,
+        "output_tokens": 131
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_currencyservice_f1_2",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "currencyservice_mem memory exhaustion / OOM spike",
+        "causal_chain": [
+          "currencyservice -> memory spike / resource exhaustion",
+          "frontend -> currency conversion request error",
+          "checkoutservice -> place order failure"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.94321475000106,
+        "tool_calls": 3,
+        "input_tokens": 1297,
+        "output_tokens": 240
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_currencyservice_f1_2",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice memory exhaustion causing request failures",
+        "causal_chain": [
+          "currencyservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 48.586041874999864,
+        "tool_calls": 6,
+        "input_tokens": 6937,
+        "output_tokens": 624
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_currencyservice_f1_3",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "conversion request successful",
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[4]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.243302666998716,
+        "tool_calls": 0,
+        "input_tokens": 3670,
+        "output_tokens": 88
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_currencyservice_f1_3",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice memory usage spike and connection failure",
+        "causal_chain": [
+          "currencyservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.806405999999697,
+        "tool_calls": 3,
+        "input_tokens": 1379,
+        "output_tokens": 234
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_currencyservice_f1_3",
+      "ground_truth_service": "currencyservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice_mem memory spike",
+        "causal_chain": [
+          "currencyservice -> currencyservice_mem memory exhaustion",
+          "frontend -> currencyservice failed Convert RPCs"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_currencyservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.14098337500036,
+        "tool_calls": 3,
+        "input_tokens": 2298,
+        "output_tokens": 223
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "productcatalogservice",
+          "currencyservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[0]",
+          "logs_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.299345625000569,
+        "tool_calls": 0,
+        "input_tokens": 3676,
+        "output_tokens": 100
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "checkoutservice -> emailservice: hipstershop.EmailService/SendOrderConfirmation",
+          "emailservice: AttributeError: '_Server' object has no attribute 'Check'"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 18.00344787499853,
+        "tool_calls": 3,
+        "input_tokens": 1330,
+        "output_tokens": 233
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f1_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 24.026182541998423,
+        "tool_calls": 3,
+        "input_tokens": 2165,
+        "output_tokens": 229
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f1_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "metrics_raw[0].emailservice_cpu"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.209962791999715,
+        "tool_calls": 0,
+        "input_tokens": 3659,
+        "output_tokens": 81
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f1_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 18.01939320800011,
+        "tool_calls": 3,
+        "input_tokens": 1343,
+        "output_tokens": 202
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f1_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.047827667000092,
+        "tool_calls": 3,
+        "input_tokens": 2232,
+        "output_tokens": 242
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f1_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "metrics_raw"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.618260667000868,
+        "tool_calls": 0,
+        "input_tokens": 3640,
+        "output_tokens": 69
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f1_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "checkoutservice -> emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.749614000000292,
+        "tool_calls": 3,
+        "input_tokens": 1393,
+        "output_tokens": 282
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f1_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "AttributeError: '_Server' object has no attribute 'Check'",
+        "causal_chain": [
+          "checkoutservice -> emailservice (rpc error: code = Unavailable desc = no healthy upstream)",
+          "emailservice (AttributeError: '_Server' object has no attribute 'Check')"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f1_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.170675666000534,
+        "tool_calls": 3,
+        "input_tokens": 2272,
+        "output_tokens": 286
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f2_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "recommendationservice",
+          "productcatalogservice",
+          "currencyservice",
+          "cartservice",
+          "shippingservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "recommendationservice",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[0]",
+          "logs_raw[3]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.299257582999417,
+        "tool_calls": 0,
+        "input_tokens": 3669,
+        "output_tokens": 127
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f2_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing <NUM> required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[1].error",
+          "log_nlp.roles[0].error",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.3333333333333333,
+        "verified_citations": 1,
+        "total_citations": 3,
+        "latency_seconds": 17.91919395900004,
+        "tool_calls": 3,
+        "input_tokens": 1328,
+        "output_tokens": 231
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f2_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing 1 required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 24.232487708000917,
+        "tool_calls": 3,
+        "input_tokens": 2345,
+        "output_tokens": 343
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f2_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "frontend",
+          "currencyservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.4064732499991806,
+        "tool_calls": 0,
+        "input_tokens": 3690,
+        "output_tokens": 98
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f2_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing 1 required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "log_nlp.templates[0]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 4,
+        "total_citations": 4,
+        "latency_seconds": 23.8360242079998,
+        "tool_calls": 3,
+        "input_tokens": 2187,
+        "output_tokens": 245
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f2_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing 1 required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice",
+          "frontend"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.091340625000157,
+        "tool_calls": 3,
+        "input_tokens": 2436,
+        "output_tokens": 291
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f2_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend"
+        ],
+        "evidence_citations": [
+          "traces_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_3",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.364792917000159,
+        "tool_calls": 0,
+        "input_tokens": 3686,
+        "output_tokens": 69
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f2_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing 1 required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 17.790646458999618,
+        "tool_calls": 3,
+        "input_tokens": 1356,
+        "output_tokens": 213
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f2_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "TypeError: add_HealthServicer_to_server() missing 1 required positional argument: 'server'",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f2_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 24.26520379199974,
+        "tool_calls": 3,
+        "input_tokens": 2196,
+        "output_tokens": 243
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f3_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "currencyservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "currencyservice_cpu elevated at 2.4815",
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[2]",
+          "traces_raw[1]",
+          "metrics_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.177262208000684,
+        "tool_calls": 0,
+        "input_tokens": 3600,
+        "output_tokens": 118
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f3_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Unimplemented desc = Method not found!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_1",
+        "ac_at_1": 0.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 0.8,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 18.008440416999292,
+        "tool_calls": 3,
+        "input_tokens": 1344,
+        "output_tokens": 201
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f3_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Unimplemented desc = Method not found!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 24.351798707999478,
+        "tool_calls": 3,
+        "input_tokens": 2185,
+        "output_tokens": 207
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f3_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "metrics_raw"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.014672875000542,
+        "tool_calls": 0,
+        "input_tokens": 3721,
+        "output_tokens": 69
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f3_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "emailservice_mem",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[1]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 30.25623537499996,
+        "tool_calls": 3,
+        "input_tokens": 2881,
+        "output_tokens": 217
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f3_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Unimplemented desc = Method not found!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.921803125000224,
+        "tool_calls": 3,
+        "input_tokens": 2433,
+        "output_tokens": 330
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f3_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_3",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 6.359972416001256,
+        "tool_calls": 0,
+        "input_tokens": 3648,
+        "output_tokens": 108
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f3_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Unimplemented desc = Method not found!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 17.562745375000304,
+        "tool_calls": 3,
+        "input_tokens": 1327,
+        "output_tokens": 210
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f3_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Unimplemented desc = Method not found!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f3_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 36.33586179200029,
+        "tool_calls": 3,
+        "input_tokens": 3574,
+        "output_tokens": 240
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f4_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "frontend"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 1,
+        "latency_seconds": 6.442251832999318,
+        "tool_calls": 0,
+        "input_tokens": 3556,
+        "output_tokens": 81
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f4_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "rpc error: code = Internal desc = Failed to serialize response!",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 17.695523624999623,
+        "tool_calls": 3,
+        "input_tokens": 1444,
+        "output_tokens": 308
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f4_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Failed to serialize response",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 97.06006725000043,
+        "tool_calls": 7,
+        "input_tokens": 17592,
+        "output_tokens": 919
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f4_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "frontend",
+          "currencyservice"
+        ],
+        "root_cause_indicator": "emailservice",
+        "causal_chain": [
+          "frontend",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "metrics_raw[0].emailservice_cpu",
+          "metrics_raw[0].emailservice_mem"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 5.779170499999964,
+        "tool_calls": 0,
+        "input_tokens": 3598,
+        "output_tokens": 110
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f4_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "emailservice_mem",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]",
+          "log_nlp.templates[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.961005499999374,
+        "tool_calls": 3,
+        "input_tokens": 1315,
+        "output_tokens": 205
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f4_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "emailservice memory spike causing gRPC response serialization failure in checkoutservice",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 49.54571937500077,
+        "tool_calls": 6,
+        "input_tokens": 7002,
+        "output_tokens": 620
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f4_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "cartservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[1]",
+          "metrics_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_3",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 5.271488791999218,
+        "tool_calls": 0,
+        "input_tokens": 3550,
+        "output_tokens": 109
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f4_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice",
+          "frontend"
+        ],
+        "root_cause_indicator": "emailservice memory spike and internal serialization failure causing order confirmation failures",
+        "causal_chain": [
+          "frontend",
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]",
+          "metric_shift.top[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.790039624998826,
+        "tool_calls": 3,
+        "input_tokens": 1467,
+        "output_tokens": 245
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f4_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "emailservice memory exhaustion and serialization failure",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "metric_shift.top[0]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f4_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 33.09495783300008,
+        "tool_calls": 3,
+        "input_tokens": 3530,
+        "output_tokens": 341
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f5_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "frontend",
+          "currencyservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice"
+        ],
+        "evidence_citations": [
+          "logs_raw[0]",
+          "traces_raw[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 2,
+        "latency_seconds": 3.0955740829995193,
+        "tool_calls": 0,
+        "input_tokens": 3547,
+        "output_tokens": 100
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f5_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "raise Exception('non-dummy mode not implemented yet')",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 18.10945595799967,
+        "tool_calls": 3,
+        "input_tokens": 1301,
+        "output_tokens": 209
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f5_1",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Exception: non-dummy mode not implemented yet",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "metric_shift.top[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_1",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 23.970116459000565,
+        "tool_calls": 3,
+        "input_tokens": 2236,
+        "output_tokens": 290
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f5_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "frontend",
+          "currencyservice",
+          "recommendationservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "frontend",
+          "currencyservice",
+          "recommendationservice",
+          "productcatalogservice"
+        ],
+        "evidence_citations": [
+          "traces_raw[0]",
+          "traces_raw[1]",
+          "traces_raw[2]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_2",
+        "ac_at_1": 0.0,
+        "ac_at_3": 0.0,
+        "avg_at_5": 0.0,
+        "evidence_grounding_rate": 0.0,
+        "verified_citations": 0,
+        "total_citations": 3,
+        "latency_seconds": 6.375195374999748,
+        "tool_calls": 0,
+        "input_tokens": 3648,
+        "output_tokens": 124
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f5_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Exception: non-dummy mode not implemented yet",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[1]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 2,
+        "total_citations": 2,
+        "latency_seconds": 17.873094832999413,
+        "tool_calls": 3,
+        "input_tokens": 1334,
+        "output_tokens": 215
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f5_2",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Exception: non-dummy mode not implemented yet",
+        "causal_chain": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[1]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_2",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.122639625000375,
+        "tool_calls": 3,
+        "input_tokens": 2168,
+        "output_tokens": 240
+      }
+    },
+    {
+      "variant": "zero_shot",
+      "case_id": "re3ob_emailservice_f5_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice"
+        ],
+        "root_cause_indicator": null,
+        "causal_chain": [
+          "emailservice"
+        ],
+        "evidence_citations": []
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": null,
+        "verified_citations": 0,
+        "total_citations": 0,
+        "latency_seconds": 6.009008750001158,
+        "tool_calls": 0,
+        "input_tokens": 3705,
+        "output_tokens": 59
+      }
+    },
+    {
+      "variant": "agent_no_judge",
+      "case_id": "re3ob_emailservice_f5_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Exception: non-dummy mode not implemented yet",
+        "causal_chain": [
+          "checkoutservice",
+          "emailservice"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 17.804510790998393,
+        "tool_calls": 3,
+        "input_tokens": 1446,
+        "output_tokens": 308
+      }
+    },
+    {
+      "variant": "full_system",
+      "case_id": "re3ob_emailservice_f5_3",
+      "ground_truth_service": "emailservice",
+      "diagnosis": {
+        "top_k_services": [
+          "emailservice",
+          "checkoutservice"
+        ],
+        "root_cause_indicator": "Exception: non-dummy mode not implemented yet",
+        "causal_chain": [
+          "checkoutservice -> emailservice: hipstershop.EmailService/SendOrderConfirmation"
+        ],
+        "evidence_citations": [
+          "log_nlp.roles[0]",
+          "log_nlp.templates[0]",
+          "trace_flow.failed_edges[0]"
+        ]
+      },
+      "metrics": {
+        "case_id": "re3ob_emailservice_f5_3",
+        "ac_at_1": 1.0,
+        "ac_at_3": 1.0,
+        "avg_at_5": 1.0,
+        "evidence_grounding_rate": 1.0,
+        "verified_citations": 3,
+        "total_citations": 3,
+        "latency_seconds": 24.31107087500095,
+        "tool_calls": 3,
+        "input_tokens": 2322,
+        "output_tokens": 278
+      }
+    }
+  ],
+  "summaries": {
+    "zero_shot": {
+      "cases_evaluated": 30,
+      "ac_at_1": 0.6333333333333333,
+      "ac_at_3": 0.6333333333333333,
+      "avg_at_5": 0.6333333333333333,
+      "evidence_grounding_rate": 0.0,
+      "verified_citations": 0,
+      "total_citations": 53,
+      "mean_latency_seconds": 6.21304953063318,
+      "mean_tool_calls_per_case": 0.0,
+      "total_input_tokens": 109085,
+      "input_token_cases": 30,
+      "total_output_tokens": 3029,
+      "output_token_cases": 30
+    },
+    "agent_no_judge": {
+      "cases_evaluated": 30,
+      "ac_at_1": 0.9666666666666667,
+      "ac_at_3": 1.0,
+      "avg_at_5": 0.9933333333333334,
+      "evidence_grounding_rate": 0.9772727272727273,
+      "verified_citations": 86,
+      "total_citations": 88,
+      "mean_latency_seconds": 18.867422283299856,
+      "mean_tool_calls_per_case": 3.0,
+      "total_input_tokens": 43865,
+      "input_token_cases": 30,
+      "total_output_tokens": 7128,
+      "output_token_cases": 30
+    },
+    "full_system": {
+      "cases_evaluated": 30,
+      "ac_at_1": 1.0,
+      "ac_at_3": 1.0,
+      "avg_at_5": 1.0,
+      "evidence_grounding_rate": 1.0,
+      "verified_citations": 87,
+      "total_citations": 87,
+      "mean_latency_seconds": 30.366610704166852,
+      "mean_tool_calls_per_case": 3.3333333333333335,
+      "total_input_tokens": 98579,
+      "input_token_cases": 30,
+      "total_output_tokens": 9449,
+      "output_token_cases": 30
+    }
+  }
+}
