@@ -149,7 +149,7 @@ Metrics & Median shifts and robust z-scores for supported metric columns. & 300-
 \label{tab:tool-summary}
 \end{table}
 
-\subsection{Agent, Judge, and Evaluation Grounding}
+\subsection{Agent, Judge and Evaluation Grounding}
 The agent's final response follows a structured schema: a ranked list of candidate services, an optional fault indicator, an ordered service-level causal chain, and citations to tool findings such as \texttt{trace\_flow.failed\_edges[0]}. In the full system, the judge receives this diagnosis together with the observations and tool outputs, checks whether cited services and call edges match the returned evidence, and returns a grounding decision along with a suggested next step if revision is needed. The judge does not see benchmark ground-truth labels and cannot tell whether a plausible relationship is the true root cause.
 
 The judge relies on a language model to review grounding, whereas the evaluation script performs a separate structural check on each citation string: it verifies that the path matches an allowed tool and section, stays within the returned list size, and contains the expected fields. This structural check is deterministic and repeatable, but it only confirms that the referenced entry exists in the tool summary. Neither the judge nor the structural check proves that the diagnosis is true or that it follows rigorously from the evidence.
