@@ -62,11 +62,12 @@ This study is guided by three research questions:
 
 The paper makes three practical contributions. First, it describes how log text is cleaned and grouped into recurring patterns, how log rate changes around the fault are measured, and how useful fields such as error text and stack locations are extracted. Second, it presents the LangGraph agent that combines these log summaries with trace and metric analyses and uses a judge step to check and revise its diagnosis. Third, it evaluates the three system variants on the same 30 cases, reporting ranking accuracy, citation checks, runtime, tool calls, token counts, and error examples.
 
-Section~2 covers background and related work. Section~3 describes the telemetry tools and the LangGraph agent. Section~4 presents the dataset and benchmark setup. Section~5 reports the experimental results. Section~6 discusses error analysis and limitations, and Section~7 concludes with future work.
+Section~\ref{sec:background} covers background and related work. Section~\ref{sec:system} describes the telemetry tools and the LangGraph agent. Section~\ref{sec:setup} presents the dataset and benchmark setup. Section~\ref{sec:results} reports the experimental results. Section~\ref{sec:limitations} discusses error analysis and limitations, and Section~\ref{sec:conclusion} concludes with future work.
 
 The implementation, tests, and benchmark scripts are available at \url{https://github.com/matteo1610/rca-graph-agent}.
 
 \section{Background and Related Work}
+\label{sec:background}
 
 \subsection{Text Processing for Log Messages}
 System logs combine short natural-language messages, error text, and stack traces with variable tokens such as identifiers, addresses, timestamps, and numbers. In log analysis, grouping messages into recurring templates helps summarize large log streams. For example, Drain parses log messages into templates using a fixed-depth parse tree \cite{he2017drain}. This project instead uses a simple rule-based step: it masks selected variable patterns (such as IDs, addresses, paths, and numbers), tokenizes the text, and groups messages with matching token sequences. It does not implement Drain or a learned log parser. This keeps the code simple, though slight wording differences can split similar messages into separate templates.
@@ -84,6 +85,7 @@ Root-cause analysis in microservices draws on logs, call traces, and metrics to 
 We compare three internal configurations on these 30 cases: a single model call on a bounded raw-telemetry excerpt, a tool-using agent without the judge, and the full agent with the judge. Because we do not re-run or compare directly against external RCAEval baseline methods, the results should be read as a comparison among these three project variants.
 
 \section{System Architecture and NLP Pipeline}
+\label{sec:system}
 
 \subsection{Overall Workflow}
 The system combines three telemetry analysis tools with a language-model workflow built in LangGraph. The log tool normalizes log text, groups recurring patterns, measures rate changes around the fault, and extracts key event details. The trace tool summarizes service calls, error rates, latency changes, and failing call edges, while the metric tool measures pre and post-fault metric shifts. Rather than reading raw telemetry directly, the language model follows a plan, calls tools, and produces a ranked diagnosis. In the full system, a judge node checks whether the diagnosis is supported by the tool results and can send the run back to planning for another try.
@@ -97,7 +99,7 @@ The system combines three telemetry analysis tools with a language-model workflo
 
 After input validation, valid cases enter planning to produce an ordered list of investigation steps; malformed inputs stop immediately. The agent then calls telemetry tools as needed and outputs a structured diagnosis with ranked services, a fault indicator, a service path, and evidence citations. In the no-judge version, the workflow finishes right after this diagnosis. In the full version, the judge reviews the diagnosis against the tool outputs and either finishes or sends feedback back to planning. Retries after judge feedback are capped at two by default (the initial plan is not counted as a retry). Graph state tracks the case details, plan, messages, observations, draft diagnosis, judge feedback, retry count, and retry limit, with SQLite checkpoints saved for inspection.
 
-\subsection{Log Text Normalization, Templates, and Roles}
+\subsection{Log Text Normalization, Templates and Roles}
 Before grouping log messages, regular expressions replace selected variable values with markers: \texttt{<UUID>}, \texttt{<EMAIL>}, \texttt{<IP>}, \texttt{<PATH>}, and \texttt{<NUM>}. Messages are then split into lowercase tokens while keeping these markers intact, and messages with identical token sequences form the same template. This grouping is simple and exact: it avoids complex clustering, but messages with minor wording differences stay in separate templates.
 
 For each service and template, the log tool counts occurrences before and after the fault-injection time across the observed log timestamps and compares their per-minute rates. Looking at rate changes helps highlight patterns that spike or appear after the fault, although a higher rate does not by itself prove root cause.
@@ -155,6 +157,7 @@ The agent's final response follows a structured schema: a ranked list of candida
 The judge relies on a language model to review grounding, whereas the evaluation script performs a separate structural check on each citation string: it verifies that the path matches an allowed tool and section, stays within the returned list size, and contains the expected fields. This structural check is deterministic and repeatable, but it only confirms that the referenced entry exists in the tool summary. Neither the judge nor the structural check proves that the diagnosis is true or that it follows rigorously from the evidence.
 
 \section{Experimental Setup and Benchmark}
+\label{sec:setup}
 
 \subsection{Dataset and Split}
 
@@ -203,6 +206,7 @@ Evidence grounding is the fraction of cited references that resolve to an indexe
 Efficiency is measured by mean wall-clock latency and mean telemetry-tool calls per case (counted from tool-result messages in the agent state). Input and output token totals are collected from provider usage metadata via LangChain callbacks and reported only when available for all cases in a variant. The evaluation does not separately score the fault indicator or causal chain, check semantic correctness of citations, or report separate LLM call counts.
 
 \section{Results and Discussion}
+\label{sec:results}
 
 \subsection{Main Quantitative Comparison}
 Table~\ref{tab:main-results} summarizes the completed run across all 30 RE3-OB cases. Zero-shot ranked the ground-truth service first in 19 cases, compared with 29 for the agent without a judge and 30 for the full system. Ranking metrics are macro-averaged over the 30 cases, citation grounding is pooled across all cited references, and latency and tool calls are averaged per case.
@@ -240,6 +244,7 @@ On these 30 cases, the tool-using agent workflow ranked the root-cause service f
 Grounding scores should be read with the same care. Structural grounding measures whether a citation points to an existing finding with expected fields, not whether that finding proves the diagnosis. In particular, the zero-shot result of 0/53 occurs because it has no tool findings to check against, so it is not directly comparable to the agent variants as a measure of semantic support. Overall, the results come from one model, one run, and 30 cases from a single microservice application, so they should be taken as a preliminary observation rather than general evidence across microservice systems.
 
 \section{Error Analysis, Limitations, and Threats to Validity}
+\label{sec:limitations}
 
 \subsection{Reviewed Top-1 Errors}
 
@@ -263,6 +268,7 @@ Evaluation scores root-cause service ranking rather than the fault indicator or 
 Finally, the telemetry tools rely on heuristics and fixed windows. Regex rules and exact token-sequence grouping can miss details or split similar messages, fixed trace and metric windows can miss outside events, and robust metric scores can be undefined when baseline variation is zero. The tools help organize evidence, but they do not prove causality on their own.
 
 \section{Conclusion and Future Work}
+\label{sec:conclusion}
 This project combined rule-based log normalization and grouping, deterministic trace and metric analysis, and a LangGraph agent that plans tool use and checks its diagnosis against returned findings. Across the 30 RCAEval RE3-OB cases, the zero-shot baseline ranked the ground-truth service first in 19 cases, the agent without a judge did so in 29, and the full system did so in all 30. On one reviewed case, the full system changed the top-1 ranking relative to the no-judge variant and matched the ground-truth label; one case does not establish a general benefit from the judge.
 
 On this split, the tool-using workflow outperformed the bounded raw-telemetry baseline. Even so, the results do not prove causal correctness or generalization to other services, fault types, models, or repeated runs, and structural citation checks only verify that references point to existing tool findings rather than proving entailment.
