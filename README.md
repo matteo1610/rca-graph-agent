@@ -1,4 +1,7 @@
-# rca-graph-agent
+# RCA Graph Agent
+
+> **More information:** For the detailed methodology, experiments, and results,
+> read the [project report (PDF)](docs/report/report-rca-graph-agent.pdf).
 
 An NLP-driven root-cause analysis prototype for microservice incidents. It
 combines deterministic analysis of logs, traces, and metrics with a LangGraph
@@ -11,23 +14,11 @@ RE3-OB dataset. The current evaluation compares three variants over the same
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    S([Start]) --> R{Valid case?}
-    R -- no --> E([End])
-    R -- yes --> P[Planner]
-    P --> A[Agent]
-    A -- tool call --> T[Telemetry tools]
-    T --> A
-    A -- diagnosis --> J[Grounding judge]
-    J -- grounded or retry limit --> E
-    J -- ungrounded and retries remain --> P
-```
+![RCA Graph Agent architecture](docs/rca-graph-agent-architecture-dark.png)
 
 The telemetry tools produce compact, structured findings rather than sending
 raw datasets to the model. The graph persists execution state with SQLite
-checkpoints. See [the report outline](docs/report/report-rca-graph-agent.pdf)
-for the planned academic write-up.
+checkpoints.
 
 ## Python environment
 
