@@ -7,7 +7,7 @@ telemetry and returns a ranked diagnosis with evidence.
 See the [project report](docs/report/report-rca-graph-agent.pdf) for methodology,
 design details, experiments, results, and limitations.
 
-![RCA Graph Agent architecture](docs/rca-graph-agent-architecture-dark.png)
+![RCA Graph Agent architecture](docs/diagrams/rca-graph-agent-architecture-dark.png)
 
 ## Project structure
 
