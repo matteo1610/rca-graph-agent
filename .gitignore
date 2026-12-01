@@ -8,3 +8,9 @@ __pycache__/
 data/raw/
 data/checkpoints/
 data/benchmark-results/
+/docs/report/*.aux
+/docs/report/*.fdb_latexmk
+/docs/report/*.fls
+/docs/report/*.log
+/docs/report/*.out
+/docs/report/*.synctex.gz
