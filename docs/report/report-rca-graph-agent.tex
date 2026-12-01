@@ -25,8 +25,7 @@
 \maketitle
 
 \begin{abstract}
-% Placeholder: write the abstract after the method, results, and conclusions have been drafted and reviewed.
-Microservice incidents generate logs, traces, and metrics that can implicate different services, making root-cause identification difficult. This paper presents an NLP-driven agent that combines deterministic telemetry analysis with language-model planning and diagnosis review. It masks selected variable values in logs, groups messages by exact normalized token sequence, and summarizes traces and metrics with fixed time windows. The LangGraph workflow can inspect tool findings and use a judge to request further investigation. We evaluate a bounded raw-telemetry single-call baseline, an agent without the judge, and the full judge-enabled system using Gemini 3.5 Flash-Lite over all 30 RCAEval RE3-OB cases. In one run, the variants ranked the labelled service first in 19, 29, and 30 cases, respectively. The full system averaged 30.37 seconds and 3.33 tool calls per case. These results suggest a benefit from the combined tool-using workflow on this subset, but do not establish generalization or causal correctness. The evaluation scores service ranking, not fault indicators or causal chains, and citation checks test reference structure rather than semantic support.
+Root-cause analysis (RCA) in microservice systems requires combining noisy text logs, call traces, and service metrics to locate where a failure originates. This report presents a LangGraph-based RCA workflow that pairs deterministic telemetry analysis tools (rule-based log normalization, template grouping, and role extraction; trace-window and failing-edge summaries; and pre/post-fault metric comparisons using robust z-scores) with a language-model agent and an optional judge that checks grounding and can trigger bounded replanning. We evaluate three variants on 30 code-fault cases from RCAEval's RE3-OB subset using Gemini 3.5 Flash-Lite: a zero-shot baseline on a bounded raw-telemetry excerpt, the tool-using agent without a judge, and the full judge-enabled agent. In this single benchmark run, top-1 ranking accuracy ($\mathrm{AC@1}$) is 0.633 (19/30 cases) for zero-shot, 0.967 (29/30) for the agent without a judge, and 1.000 (30/30) for the full system, with higher accuracy accompanied by higher latency, tool calls, and token usage. We also examine observed top-1 errors, structural citation grounding, and limitations of a single run on one application.
 \end{abstract}
 
 \textbf{Keywords:} root cause analysis; microservices; LangGraph; NLP; telemetry
@@ -65,6 +64,8 @@ The paper makes three practical contributions. First, it describes how log text 
 
 Section~2 covers background and related work. Section~3 describes the telemetry tools and the LangGraph agent. Section~4 presents the dataset and benchmark setup. Section~5 reports the experimental results. Section~6 discusses error analysis and limitations, and Section~7 concludes with future work.
 
+The implementation, tests, and benchmark scripts are available at \url{https://github.com/matteo1610/rca-graph-agent}.
+
 \section{Background and Related Work}
 
 \subsection{Text Processing for Log Messages}
@@ -85,7 +86,7 @@ We compare three internal configurations on these 30 cases: a single model call 
 \section{System Architecture and NLP Pipeline}
 
 \subsection{Overall Workflow}
-The system combines three telemetry analysis tools with a language-model workflow built in LangGraph. The log tool normalizes log text, groups recurring patterns, measures rate changes around the fault, and extracts key event details. The trace tool summarizes service calls, error rates, latency changes, and failing call edges, while the metric tool measures pre- and post-fault metric shifts. Rather than reading raw telemetry directly, the language model follows a plan, calls tools, and produces a ranked diagnosis. In the full system, a judge node checks whether the diagnosis is supported by the tool results and can send the run back to planning for another try.
+The system combines three telemetry analysis tools with a language-model workflow built in LangGraph. The log tool normalizes log text, groups recurring patterns, measures rate changes around the fault, and extracts key event details. The trace tool summarizes service calls, error rates, latency changes, and failing call edges, while the metric tool measures pre and post-fault metric shifts. Rather than reading raw telemetry directly, the language model follows a plan, calls tools, and produces a ranked diagnosis. In the full system, a judge node checks whether the diagnosis is supported by the tool results and can send the run back to planning for another try.
 
 \begin{figure}[ht]
 \centering
@@ -97,57 +98,51 @@ The system combines three telemetry analysis tools with a language-model workflo
 After input validation, valid cases enter planning to produce an ordered list of investigation steps; malformed inputs stop immediately. The agent then calls telemetry tools as needed and outputs a structured diagnosis with ranked services, a fault indicator, a service path, and evidence citations. In the no-judge version, the workflow finishes right after this diagnosis. In the full version, the judge reviews the diagnosis against the tool outputs and either finishes or sends feedback back to planning. Retries after judge feedback are capped at two by default (the initial plan is not counted as a retry). Graph state tracks the case details, plan, messages, observations, draft diagnosis, judge feedback, retry count, and retry limit, with SQLite checkpoints saved for inspection.
 
 \subsection{Log Text Normalization, Templates, and Roles}
-% Placeholder: describe normalization, exact template grouping, frequency analysis, heuristic role extraction, and a verified example.
+Before grouping log messages, regular expressions replace selected variable values with markers: \texttt{<UUID>}, \texttt{<EMAIL>}, \texttt{<IP>}, \texttt{<PATH>}, and \texttt{<NUM>}. Messages are then split into lowercase tokens while keeping these markers intact, and messages with identical token sequences form the same template. This grouping is simple and exact: it avoids complex clustering, but messages with minor wording differences stay in separate templates.
 
-Before log messages are grouped, regular expressions replace selected changing values with markers such as \texttt{<UUID>}, \texttt{<EMAIL>}, \texttt{<IP>}, \texttt{<PATH>}, and \texttt{<NUM>}. The text is then split into case-insensitive tokens, while the markers are kept. Messages with exactly matching token sequences are assigned to the same template. This is a simple way to group repeated messages; it does not try to merge messages whose remaining words differ.
+For each service and template, the log tool counts occurrences before and after the fault-injection time across the observed log timestamps and compares their per-minute rates. Looking at rate changes helps highlight patterns that spike or appear after the fault, although a higher rate does not by itself prove root cause.
 
-For each service and template, the log tool counts messages before and after fault injection and compares their rates per minute. In the benchmark, the time periods span the observed log timestamps and are split at the injection time. This helps distinguish a pattern that becomes more common after the fault from one that was already frequent, though the rate change alone does not establish that the template identifies the cause.
-
-The tool also selects a small number of post-injection messages that contain error-related words and looks for four details: the service name from the log's container metadata, an error description, a code location, and a request target. The extraction uses rules for common Python, .NET, and Node.js stack-frame formats and for URLs or HTTP/RPC operation names. It is a heuristic: a field may be missing, and a message may contain useful information that the rules do not recognize.
+The tool also inspects a small set of post-injection error-related messages and extracts four fields: the service name from container metadata, an error description, a stack or code location (using rules for common Python, .NET, and Node.js frames), and a request target (such as a URL, HTTP path, or RPC method). Because this extraction is rule-based, some fields can be empty or missed.
 
 \begin{quote}
 \footnotesize
 \sloppy
 \raggedright
 \textbf{Sanitized log example} (case \texttt{re3ob\_emailservice\_f3\_1}): \texttt{failed to send order confirmation to "<EMAIL>": rpc error: code = Unimplemented desc = Method not found!}\par
-\textbf{Normalized tokens:} \texttt{failed to send order confirmation to " <EMAIL> " : rpc error : code = unimplemented desc = method not found !}\par
-\textbf{Extracted details:} service \texttt{checkoutservice}; error description \texttt{rpc error: code = Unimplemented desc = Method not found!}; no stack location or request target found.
+\textbf{Normalized tokens:} \texttt{failed to send order confirmation to "<EMAIL>" : rpc error : code = unimplemented desc = method not found !}\par
+\textbf{Extracted details:} service \texttt{checkoutservice}; error \texttt{rpc error: code = Unimplemented desc = Method not found!}; no stack location or target extracted.
 \end{quote}
 
-In this example, the service name comes from the container metadata, and the e-mail value is replaced before the text is presented. The normalized form makes the message's wording easier to compare while preserving its error details.
+Here, the e-mail address is masked before display, and the normalized tokens make repeated message patterns easier to compare while keeping the error text readable.
 
 \subsection{Trace-Flow Analysis}
-% Placeholder: describe trace windows, service deltas, and failing call edges.
+The trace tool inspects spans whose start times fall within 60 seconds before or after the injection time, including both endpoints. Because injection times are given in seconds while span start times are in milliseconds, the tool converts the injection time to milliseconds before filtering. For each service, it compares pre and post-injection error rates and 95th-percentile (p95) durations. A status code of zero counts as success, known non-zero codes count as errors, and missing status codes are excluded from the error-rate calculation.
 
-The trace tool examines spans whose start times fall within 60 seconds before or after injection, including the endpoints of that window. The dataset records span times in milliseconds and injection times in seconds, so the injection time is converted before filtering. For each service, the tool compares pre- and post-injection error rates and 95th-percentile (p95) durations. A zero status code counts as success, a known non-zero code counts as an error, and missing status codes are left out of the error-rate calculation.
-
-To find failing calls between services, the tool joins a span to its parent using the trace and span identifiers. Where available, the operation name is used to identify the destination service. For example, the selected window for \texttt{re3ob\_emailservice\_f3\_1} contains a failing edge from \texttt{checkoutservice} to \texttt{emailservice}, with 10 failed spans. This provides a concrete relationship between the services, but an observed failed call is evidence about the incident, not proof of which service caused it.
+To identify failing calls between services, the tool links each span to its parent using trace and span identifiers, using the full trace set as context so spans near the window boundary can still connect to their parent. Where available, the operation name helps identify the target service. For example, in the selected window for \texttt{re3ob\_emailservice\_f3\_1}, there is a failing edge from \texttt{checkoutservice} to \texttt{emailservice} with 10 failed spans. This highlights a concrete call relationship during the incident, though an observed failure edge alone does not prove which service caused the problem.
 
 \subsection{Metric-Shift Analysis and Compact Findings}
-% Placeholder: describe robust metric comparisons and compact tool summaries.
-
-The metric tool selects columns for CPU, memory, socket, and p50/p90 latency. It compares a 300-second baseline window before injection with a 300-second fault window beginning at injection. For each metric, it calculates the difference between the two medians and a robust score that expresses this difference relative to the baseline's variation:
+The metric tool checks columns for CPU, memory, socket, and p50/p90 latency, comparing a 300-second baseline window before fault injection with a 300-second fault window starting at injection. For each metric, it computes the median shift and a robust z-score scaled by baseline variation:
 \[
   z_{\mathrm{robust}} =
   \frac{m_{\mathrm{fault}}-m_{\mathrm{baseline}}}
        {1.4826\,\mathrm{MAD}_{\mathrm{baseline}}}.
 \]
-Here, MAD is the median absolute deviation. If the baseline MAD is zero or one of the windows has no usable values, the score is left undefined rather than replaced with an artificial value. A high absolute score can help identify an unusual measurement, but does not by itself show that the metric is related to the root cause.
+Here $\mathrm{MAD}$ is the median absolute deviation. If the baseline $\mathrm{MAD}$ is zero or either window lacks valid values, $z_{\mathrm{robust}}$ is left undefined rather than filled with a dummy number. A large magnitude points to a notable shift, though it does not prove root cause on its own.
 
-The tools return short JSON summaries rather than full telemetry tables. By default, each summary includes up to three findings; text fields are limited to 128 characters, and raw trace spans and metric rows are not included. In a separate integration check on three cases, the combined summaries were between 1,390 and 1,740 bytes per case. This check measures summary size, not model accuracy or a tokenizer-specific token count.
+To keep prompts compact, the tools return short JSON summaries rather than full telemetry tables. By default, each summary includes up to three items per section, caps text fields at 128 characters, and omits raw trace spans and metric rows. In a three-case integration check, combined summaries ranged from 1,390 to 1,740 bytes per case (a measure of byte size, not model accuracy or exact token counts).
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{6.0cm}}
 \hline
 \textbf{Tool} & \textbf{What it checks} & \textbf{Settings used in the benchmark}\\
 \hline
-Logs & Repeated message patterns, changes in message rates, and selected error details. & Observed log timestamp range split at injection; exact grouping after variable masking.\\
+Logs & Repeated message patterns, rate changes around injection, and selected error fields. & Observed log timestamp span split at injection; exact matching after variable masking.\\
 \hline
-Traces & Service error rates, p95 duration changes, and failed service-to-service calls. & Inclusive 60-second window before and after injection.\\
+Traces & Service error rates, p95 duration shifts, and failing service-to-service calls. & Inclusive 60-second window before and after injection.\\
 \hline
-Metrics & Median changes and robust scores for supported metric types. & 300-second baseline and fault windows.\\
+Metrics & Median shifts and robust z-scores for supported metric columns. & 300-second baseline and fault windows.\\
 \hline
 \end{tabular}
 \caption{Summary of the three deterministic telemetry tools.}
@@ -155,70 +150,67 @@ Metrics & Median changes and robust scores for supported metric types. & 300-sec
 \end{table}
 
 \subsection{Agent, Judge, and Evaluation Grounding}
-% Placeholder: describe state, tool use, judge/retry behavior, and the difference between model review and structural citation evaluation.
+The agent's final response follows a structured schema: a ranked list of candidate services, an optional fault indicator, an ordered service-level causal chain, and citations to tool findings such as \texttt{trace\_flow.failed\_edges[0]}. In the full system, the judge receives this diagnosis together with the observations and tool outputs, checks whether cited services and call edges match the returned evidence, and returns a grounding decision along with a suggested next step if revision is needed. The judge does not see benchmark ground-truth labels and cannot tell whether a plausible relationship is the true root cause.
 
-The model's final response must follow a fixed format: a ranked service list, an optional fault indicator, a proposed service path, and citations to tool findings such as \texttt{trace\_flow.failed\_edges[0]}. The judge receives that response together with the observations and tool results. It checks whether the cited services and call relationships appear in the evidence, then returns a decision and, when needed, a suggested next investigation. It does not receive benchmark labels and cannot verify that a plausible relationship is the true cause.
-
-The judge's decision is made by a language model. Separately, the evaluation code checks whether a citation uses an allowed path and points to a finding with the expected fields. This second check is repeatable, but it only confirms that the cited finding exists in the tool output. Neither check proves that the diagnosis follows from the evidence.
+The judge relies on a language model to review grounding, whereas the evaluation script performs a separate structural check on each citation string: it verifies that the path matches an allowed tool and section, stays within the returned list size, and contains the expected fields. This structural check is deterministic and repeatable, but it only confirms that the referenced entry exists in the tool summary. Neither the judge nor the structural check proves that the diagnosis is true or that it follows rigorously from the evidence.
 
 \section{Experimental Setup and Benchmark}
 
 \subsection{Dataset and Split}
 
-The evaluation uses all 30 cases in RCAEval's RE3-OB subset, which contains code-level faults in the Online Boutique microservice application \cite{pham2025rcaeval}. Each case provides log, trace, and metric telemetry, an injection time, and a labelled root-cause service. The downloaded telemetry is stored as Parquet files, and the case index supplies the labels used by the evaluator.
+The evaluation uses all 30 cases in RCAEval's RE3-OB subset, which covers code-level faults in the Online Boutique microservice application \cite{pham2025rcaeval}. Each case provides log, trace, and metric telemetry, an injection time, and a ground-truth root-cause service. In our local benchmark setup, the case telemetry is stored in Parquet files and the case index supplies the service labels used for scoring.
 
-There is no training or validation split because the system is not trained on these cases. Instead, every variant is evaluated on the same 30 cases, making the comparison matched at the case level. Ground-truth labels are loaded separately for scoring and are not passed to the model as input.
+There is no training or validation split because the system is not trained on these cases. All three variants are evaluated on the same 30 cases, giving a matched case-level comparison. Ground-truth labels are loaded separately during evaluation and are never provided to the model as input.
 
 \subsection{Model and Execution Protocol}
 
-All three variants use Gemini 3.5 Flash-Lite through LangChain's Google integration. The model factory leaves the provider's recommended temperature unchanged, allows up to two provider retries, and paces requests at 10 per minute. The benchmark runner, \texttt{eval/run\_benchmark.py}, executes each variant for each selected case and records the model label, predictions, metrics, and run summary.
+All three variants use Gemini 3.5 Flash-Lite through LangChain's Google integration. The model factory keeps the provider's default temperature, allows up to two provider retries, and paces requests at 10 per minute. The benchmark script (\texttt{eval/run\_benchmark.py}) runs each variant on each selected case and records the model label, predictions, per-case metrics, and summary statistics.
 
-For the agent variants, the log analysis uses the observed log-time range split at injection, the trace analysis uses an inclusive window of 60 seconds on either side, and the metric analysis compares 300-second baseline and fault windows. The zero-shot prompt instead contains nearby raw records: at most 12 log rows, 12 trace rows, and 6 metric rows, with a total limit of 12,000 characters. These limits bound the baseline input; they do not make its raw data equivalent to the compact findings produced by the analysis tools.
+For the tool-using agent variants, log rate analysis uses the observed log timestamp range split at injection, trace analysis uses an inclusive window of 60 seconds before and after injection, and metric analysis compares 300-second baseline and fault windows. The zero-shot baseline instead receives nearby raw rows (up to 12 log rows, 12 trace rows, and 6 metric rows) capped at 12,000 characters in total. This size cap bounds the prompt, but it does not make the raw excerpt equivalent to the structured tool summaries.
 
-The reported benchmark is one completed run, with no repeated seeds or cross-model comparison. Wall-clock timing starts before zero-shot prompt construction and model invocation, or before graph invocation for an agent; it excludes telemetry loading and, for the agents, graph construction. Thus, latency includes the model and tool work performed inside each timed path, but it is not a measure of model-only time.
+The benchmark reported here is a single run, without repeated seeds or cross-model comparisons. Wall-clock latency is measured around zero-shot execution or around graph invocation for the agent variants; it does not include loading case telemetry or building the graph, so it reflects combined model and tool time rather than model time alone.
 
 \subsection{Compared Variants}
 
-The three variants use the same model and case IDs, with ground-truth labels used only for scoring, but differ in how they process telemetry and produce a diagnosis:
+All three variants use the same model and case IDs, with ground-truth labels used only for evaluation, while differing in how telemetry is processed and how diagnoses are produced:
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{4.7cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.3cm}}
 \hline
 \textbf{Variant} & \textbf{Workflow} & \textbf{Judge and retries}\\
 \hline
-Zero-shot & One structured model call using a bounded excerpt of raw telemetry; no analysis tools or graph. & None.\\
+Zero-shot & One structured model call on a bounded raw-telemetry excerpt; no tools or graph. & None.\\
 \hline
-Agent without judge & Planner, log/trace/metric tools, and diagnosis agent produce a ranked diagnosis. & Disabled; diagnosis ends the run.\\
+Agent without judge & Planner, log/trace/metric tools, and diagnosis agent output a ranked diagnosis. & Disabled; diagnosis ends the run.\\
 \hline
-Full system & The same agent workflow, followed by a judge that checks the diagnosis against tool findings. & Enabled; up to two replanning attempts.\\
+Full system & Same agent workflow, followed by a judge checking claims against tool findings. & Enabled; up to two replanning attempts.\\
 \hline
 \end{tabular}
 \caption{System variants evaluated on each RE3-OB case.}
 \label{tab:variants}
 \end{table}
 
-The first comparison is between a bounded raw-telemetry prompt and the combined tool-using agent workflow. The comparison between the two agent variants examines the additional effect observed when the judge and its replanning path are enabled. Neither comparison isolates the contribution of an individual tool or the log-normalization method.
+Comparing zero-shot against the agent variants shows the combined effect of tool-based telemetry summaries and multi-step orchestration over a bounded raw excerpt, while comparing the two agent variants shows the added effect of the judge and bounded replanning. Neither comparison isolates the effect of an individual tool or text-cleaning rule on its own.
 
 \subsection{Evaluation Metrics}
 
-Ranking quality is measured using the labelled root-cause service. For a case with ground truth $s_c^*$ and a ranked list of unique predictions $\hat{\mathbf{s}}_c$, $\mathrm{AC@}k$ is 1 if $s_c^*$ appears among the first $k$ services and 0 otherwise. $\mathrm{AC@1}$ and $\mathrm{AC@3}$ use $k=1$ and $k=3$. $\mathrm{Avg@5}$ is the mean of the five binary hit scores for $k=1,\ldots,5$; each reported accuracy is then macro-averaged over the 30 cases.
+Ranking quality is measured against the labelled root-cause service $s_c^*$. Given a ranked list of unique candidate services $\hat{\mathbf{s}}_c$, $\mathrm{AC@}k$ equals $1$ if $s_c^*$ appears in the top $k$ predictions and $0$ otherwise. We report $\mathrm{AC@1}$, $\mathrm{AC@3}$, and $\mathrm{Avg@5}$ (the mean of the five binary hit indicators for $k=1,\ldots,5$), each averaged across the 30 cases.
 
-Evidence grounding is the citation-weighted fraction of references that resolve to an indexed tool finding with the fields expected for that finding. The check validates a citation's tool name, result section, index, and required fields; it does not judge whether the finding entails the diagnosis or establishes causality. The zero-shot variant has no tool results to check against, so its citations cannot pass this structural check; its grounding score must not be interpreted as a comparison of semantic evidence quality.
+Evidence grounding is the fraction of cited references that resolve to an indexed tool finding containing the expected fields. This structural check verifies the tool name, section, index, and required keys; it does not test whether the finding logically entails the diagnosis. Because the zero-shot variant does not call tools, its citations cannot pass this check, so its grounding score should not be interpreted as a comparison of semantic evidence quality.
 
-Efficiency is summarized by mean wall-clock latency and mean telemetry-tool calls per case. Tool calls are counted from tool-result messages in the agent state. Input and output token totals are collected from provider-reported usage through LangChain callbacks and are reported only when counts are available for every case in a variant. The evaluation does not separately score the fault indicator or causal chain, measure semantic correctness of citations, or report a separate count of language-model calls.
+Efficiency is measured by mean wall-clock latency and mean telemetry-tool calls per case (counted from tool-result messages in the agent state). Input and output token totals are collected from provider usage metadata via LangChain callbacks and reported only when available for all cases in a variant. The evaluation does not separately score the fault indicator or causal chain, check semantic correctness of citations, or report separate LLM call counts.
 
 \section{Results and Discussion}
 
 \subsection{Main Quantitative Comparison}
-
-Table~\ref{tab:main-results} summarizes the completed run on all 30 cases. The zero-shot baseline ranked the labelled service first in 19 cases, compared with 29 for the agent without a judge and 30 for the full system. Ranking-accuracy metrics are macro-averaged over the same cases; citation grounding is pooled by citation, while latency and tool calls are averaged per case.
+Table~\ref{tab:main-results} summarizes the completed run across all 30 RE3-OB cases. Zero-shot ranked the ground-truth service first in 19 cases, compared with 29 for the agent without a judge and 30 for the full system. Ranking metrics are macro-averaged over the 30 cases, citation grounding is pooled across all cited references, and latency and tool calls are averaged per case.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}ccc>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}ccc>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.9cm}}
 \hline
 \textbf{Variant} & \textbf{AC@1} & \textbf{AC@3} & \textbf{Avg@5} & \textbf{Structural grounding} & \textbf{Latency} & \textbf{Tools/case}\\
 \hline
@@ -233,56 +225,51 @@ Full system & 1.000 & 1.000 & 1.000 & 87/87 (100\%) & 30.37 s & 3.33\\
 \label{tab:main-results}
 \end{table}
 
-The zero-shot system's AC@3 is the same as its AC@1, meaning that its additional ranked services did not add correct cases in the top three. The agent without a judge placed the correct service in the top three for every case, although one case still ranked it second. The full system ranked the labelled service first in all 30 cases in this run.
+For Zero-shot, AC@3 equals AC@1 (0.633), so lower-ranked services did not recover missed top-1 cases within the top three. The agent without a judge placed the ground-truth service in the top three on all 30 cases, ranking it second in one case. The full system achieved 1.000 across AC@1, AC@3, and Avg@5 in this run, at the cost of higher mean latency (30.37 s vs. 18.87 s and 6.21 s) and slightly more tool calls per case (3.33 vs. 3.00).
 
 \subsection{Judge Ablation and Computational Cost}
+The full system's top-ranked prediction differed from the no-judge agent on one case, \path{re3ob_emailservice_f3_1}, where the no-judge variant placed \texttt{checkoutservice} first and the full system placed \texttt{emailservice} first. While this accounts for the full system's single additional top-1 hit, one case is not enough to show that the judge generally improves ranking accuracy.
 
-The full system's top-ranked service differed from the no-judge agent in one case, \path{re3ob_emailservice_f3_1}. The no-judge agent ranked \texttt{checkoutservice} above \texttt{emailservice}; the judge-enabled version ranked \texttt{emailservice} first. This is consistent with the full version's one additional top-1 success, but a single case cannot establish that the judge will generally improve rankings.
+On average, the full system took 30.37 seconds and 3.33 tool calls per case, compared with 18.87 seconds and 3.00 tool calls for the no-judge agent, and 6.21 seconds with no tool calls for zero-shot. Provider-reported token totals across the 30 cases were 43,865 input and 7,128 output for the no-judge agent, 98,579 input and 9,449 output for the full system, and 109,085 input and 3,029 output for zero-shot. These figures reflect this single run and provider; they are not monetary cost estimates.
 
-The full system averaged 30.37 seconds per case and 3.33 tool calls, compared with 18.87 seconds and 3.00 tool calls for the no-judge agent. Provider-reported token totals were 43,865 input and 7,128 output for the no-judge agent, and 98,579 input and 9,449 output for the full system. The zero-shot baseline used 109,085 input and 3,029 output tokens, averaged 6.21 seconds, and made no tool calls. These token totals describe this provider and run; they are not monetary cost estimates.
-
-The additional time and tokens in the full version may reflect judge calls and replanning, but the benchmark does not record per-node timing or a separate language-model-call count. It therefore cannot attribute the full difference to the judge alone. The extra average tool calls also show that some full-system runs continued investigating; tool-call counts should not be confused with model-call counts.
+Higher latency, token use, and tool calls in the full system are consistent with judge reviews and extra investigation steps, but the benchmark does not log per-node times or a separate count of language-model calls. As a result, the extra overhead cannot be attributed strictly to the judge node, and tool calls should not be read as model calls.
 
 \subsection{Interpretation}
+On these 30 cases, the tool-using agent workflow ranked the root-cause service first more often than the bounded raw-telemetry baseline, and the full system scored higher at top-1 than the agent without a judge due to the single top-rank change noted above. These findings support further study of structured telemetry tools and judge-guided review, but they do not isolate individual tools or establish that the judge reliably improves rankings.
 
-On this split, the combined agent and telemetry-tool workflow ranked the root-cause service first more often than the bounded raw-telemetry baseline. The full-system run also had a higher top-1 score than the no-judge run, with the single observed ranking change described above. These results motivate further testing of structured telemetry analysis and judge-guided review, but they do not isolate the effect of any one tool or establish that the judge caused a reliable improvement.
-
-The grounding values require similar care. They report whether citations resolve to structured findings, not whether those findings prove a diagnosis. In particular, the zero-shot score of 0/53 reflects that this variant has no tool output for the structural checker to inspect; it is not directly comparable to the agent variants as a measure of semantic support. Overall, the results are an encouraging observation from one model, one run, and 30 cases from one application, rather than evidence of general performance across microservice systems.
+Grounding scores should be read with the same care. Structural grounding measures whether a citation points to an existing finding with expected fields, not whether that finding proves the diagnosis. In particular, the zero-shot result of 0/53 occurs because it has no tool findings to check against, so it is not directly comparable to the agent variants as a measure of semantic support. Overall, the results come from one model, one run, and 30 cases from a single microservice application, so they should be taken as a preliminary observation rather than general evidence across microservice systems.
 
 \section{Error Analysis, Limitations, and Threats to Validity}
 
 \subsection{Reviewed Top-1 Errors}
-% Placeholder: analyze observed failures with evidence-based categories and concrete examples.
 
-Manual review covered all 12 top-1 misses in the benchmark output: 11 from the zero-shot baseline and one from the agent without a judge. These errors span 11 distinct cases because both variants missed the same \texttt{emailservice} case. The categories below describe the observed outputs in this run; they are not intended as a general taxonomy of microservice RCA errors.
+Manual review covered all 12 top-1 misses across the benchmark run: 11 from the zero-shot baseline and 1 from the agent without a judge, spanning 11 distinct cases because both variants missed the same \texttt{emailservice} case. The categories below summarize what happened in this run; they are not a general taxonomy of microservice RCA errors.
 
-\textbf{A visible caller or hub was mistaken for the origin (10 zero-shot cases).} The baseline ranked \texttt{frontend} first in four cases labelled \texttt{adservice} and six labelled \texttt{emailservice}. In the corresponding trace analyses, failing calls pointed from \texttt{frontend} to \texttt{adservice}, or from \texttt{checkoutservice} to \texttt{emailservice}. The raw-telemetry baseline did not receive these aggregated tool findings, and in these cases it selected a visible service in the request path rather than the labelled fault service.
+\textbf{Caller or hub ranked first (10 zero-shot cases).} Zero-shot ranked \texttt{frontend} first in 4 cases whose ground truth was \texttt{adservice} and in 6 cases whose ground truth was \texttt{emailservice}. Trace analysis for these cases showed failing calls along \texttt{frontend} $\rightarrow$ \texttt{adservice} or \texttt{checkoutservice} $\rightarrow$ \texttt{emailservice}. Without structured tool summaries, the zero-shot prompt often picked a prominent caller or entry service in the path rather than the labelled fault service.
 
-\textbf{A raw metric value was used without a baseline comparison (one zero-shot case).} In \path{re3ob_emailservice_f3_1}, the baseline ranked \texttt{currencyservice} first and cited a raw CPU value of 2.4815. The trace analysis instead found a failing \texttt{checkoutservice} to \texttt{emailservice} call, while the metric tool's robust CPU score for \texttt{emailservice} was negative. The example shows why an isolated measurement can be misleading without its service and time-window context.
+\textbf{Raw metric cited without baseline context (1 zero-shot case).} In \path{re3ob_emailservice_f3_1}, zero-shot ranked \texttt{currencyservice} first and cited a raw CPU reading of \texttt{2.4815}, whereas trace analysis showed a failing \texttt{checkoutservice} $\rightarrow$ \texttt{emailservice} edge and \texttt{emailservice} had a negative robust CPU score. An isolated metric value without service and time-window comparison can be misleading.
 
-\textbf{The caller was ranked above the failing child (one no-judge case).} In the same \texttt{emailservice} case, the agent identified the RPC error and the \texttt{checkoutservice} to \texttt{emailservice} chain, but ranked \texttt{checkoutservice} first. The full-system output ranked \texttt{emailservice} first while retaining that chain. This is the only top-1 case in which the no-judge and full-system variants differed, so it is an example of a correction in this run, not evidence that the judge will reliably make such corrections.
+\textbf{Caller ranked above failing child (1 no-judge case).} In that same \texttt{emailservice} case, the no-judge agent noted the RPC error and the \texttt{checkoutservice} $\rightarrow$ \texttt{emailservice} call path, but ranked \texttt{checkoutservice} first; the full system ranked \texttt{emailservice} first while keeping that path. Because this is a single case in one run, it shows how a correction occurred here rather than proving the judge will always fix similar rankings.
 
-The full system had no top-1 misses to inspect. This review therefore cannot characterize its top-1 failure modes, and it does not independently assess whether the judge accepted or rejected every diagnosis correctly.
+The full system had no top-1 misses in this run, so we cannot describe top-1 error modes for it here, nor do we independently audit every judge accept/reject decision.
 
 \subsection{Limitations and Validity}
-% Placeholder: discuss dataset, experimental, ablation, measurement, and evaluation limitations.
+The benchmark covers 30 code-fault cases from a single application (Online Boutique). It does not include other microservice systems or other fault categories in RCAEval, such as resource or network faults. Evaluating all variants on the same 30 cases supports a matched comparison within this set, but does not test generalization to new cases or systems.
 
-The dataset contains 30 code-fault cases from one application. The results do not cover other microservice systems or other fault categories, such as the separate resource and network cases in RCAEval. The same 30 cases were used for all variants, which supports a matched comparison within this subset but does not show how the system performs on new cases.
+The results come from one run with one hosted model configuration. There are no repeated runs, confidence intervals, or measures of run-to-run variation, and wall-clock latency reflects provider and network conditions alongside graph and tool work. In addition, the comparisons vary multiple components together and do not isolate individual tools, text normalization, or planning. Because the two agent variants differed in top-1 ranking on only one case, evidence on the judge's effect is limited.
 
-The benchmark is one run with one hosted model configuration. There are no repeated runs, confidence intervals, or tests of variation across model responses, and the measured latency depends on provider and network conditions. The comparison also changes several parts of the workflow at once: it does not isolate the effect of log normalization, trace analysis, metric analysis, or planning. The judge comparison is especially limited because the two agent variants differed in their top-ranked service in only one case.
+Evaluation scores root-cause service ranking rather than the fault indicator or full causal chain. Structural grounding checks whether citations resolve to expected tool findings, not whether those findings prove the diagnosis; zero-shot has no tool summaries to check against, so its grounding score is not directly comparable. Tool-call counts also do not measure separate model calls or judge-specific time.
 
-The evaluation scores the ranking of the root-cause service, not the correctness of the fault indicator or the full causal chain. Citation grounding checks whether a reference points to an existing structured finding with expected fields; it does not test whether the finding supports the claim. The zero-shot grounding score is not directly comparable because that variant supplies no tool output to the structural checker. Tool-call counts also do not measure language-model calls or separate the time spent by the judge.
-
-Finally, the analysis tools use heuristics and fixed windows. Regular expressions and exact normalized log signatures can miss useful details or separate messages that have similar meanings; fixed trace and metric windows can exclude relevant evidence outside their boundaries. Robust metric scores may also be undefined when the baseline has no variation. These limits mean that the tools organize evidence for the model but do not prove a causal explanation.
+Finally, the telemetry tools rely on heuristics and fixed windows. Regex rules and exact token-sequence grouping can miss details or split similar messages, fixed trace and metric windows can miss outside events, and robust metric scores can be undefined when baseline variation is zero. The tools help organize evidence, but they do not prove causality on their own.
 
 \section{Conclusion and Future Work}
-% Placeholder: summarize the paper's findings and identify next steps.
+This project combined rule-based log normalization and grouping, deterministic trace and metric analysis, and a LangGraph agent that plans tool use and checks its diagnosis against returned findings. Across the 30 RCAEval RE3-OB cases, the zero-shot baseline ranked the ground-truth service first in 19 cases, the agent without a judge did so in 29, and the full system did so in all 30. On one reviewed case, the full system changed the top-1 ranking relative to the no-judge variant and matched the ground-truth label; one case does not establish a general benefit from the judge.
 
-This project combined rule-based log normalization and grouping, deterministic trace and metric analysis, and a LangGraph agent that plans tool use and checks its diagnosis against the returned findings. In the completed comparison on 30 RCAEval RE3-OB cases, the zero-shot baseline ranked the labelled root-cause service first in 19 cases, the agent without a judge did so in 29, and the full system did so in all 30. In one reviewed case, the judge-enabled variant produced a different top-1 ranking from the no-judge variant, and its top-ranked service matched the label; this single observation does not establish a general benefit from the judge.
+On this split, the tool-using workflow outperformed the bounded raw-telemetry baseline. Even so, the results do not prove causal correctness or generalization to other services, fault types, models, or repeated runs, and structural citation checks only verify that references point to existing tool findings rather than proving entailment.
 
-The results show that, on this particular split, a tool-using workflow performed better than a bounded prompt containing raw telemetry. They do not prove that the proposed diagnoses are causally correct or that the system will perform similarly on other services, fault types, models, or repeated runs. Citation checks only confirmed that references pointed to structured tool findings; they did not establish that the findings entailed the diagnoses.
+Future work should run repeated evaluations to measure variation, test additional RCAEval systems and fault suites, and perform controlled ablations that disable individual tools or log-processing steps. Adding human review of fault indicators and causal chains, along with finer timing and model-call logging, would help clarify each component's contribution and scope.
 
-Future work should repeat the benchmark to measure variation, evaluate additional RCAEval systems and fault suites, and run controlled ablations that disable individual tools or log-processing steps. It should also add human-reviewed evaluation of fault indicators and service-level causal chains, alongside more detailed timing of model and judge activity. These steps would clarify which parts of the workflow contribute to its observed performance and whether the results extend beyond this initial study.
+\clearpage
 
 % Placeholder: add and verify further sources used throughout the paper.
 \begin{thebibliography}{9}
