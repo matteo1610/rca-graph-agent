@@ -13,16 +13,16 @@ design details, experiments, results, and limitations.
 
 ```text
 .
-├── data/                                        # Local datasets, checkpoints, and benchmark outputs
-├── docs/                                        # Architecture diagrams and project report
-├── eval/                                        # Benchmark runner, baselines, and metrics
-├── scripts/                                     # Dataset download and inspection utilities
+├── data/              # Local datasets, checkpoints, and benchmark outputs
+├── docs/              # Architecture diagrams and project report
+├── eval/              # Benchmark runner, baselines, and metrics
+├── scripts/           # Dataset download and inspection utilities
 ├── src/
 │   ├── graph.py
 │   ├── state.py
-│   ├── nodes/                                   # LangGraph nodes
-│   └── tools/                                   # Log, trace, and metric analysis
-├── tests/                                       # Unit and integration tests
+│   ├── nodes/         # LangGraph nodes
+│   └── tools/         # Log, trace, and metric analysis
+├── tests/             # Unit and integration tests
 ├── LICENSE
 ├── pyproject.toml
 └── uv.lock
